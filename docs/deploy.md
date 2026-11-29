@@ -91,7 +91,7 @@ Settings → Developer settings → Personal access tokens → **Fine-grained to
 | `DEMO_ACCOUNTS_LOCKED` | `true`（README に載せているデモ用アカウントを守る。2つのアカウントの役割・状態・パスワードを変えられなくし、admin は管理画面を見るだけにする） |
 | `PORT` | `8080` |
 
-`APP_ENV=production`、`APP_DEBUG=false`、`LOG_CHANNEL=stderr` は `Dockerfile` で設定済みです。
+`APP_ENV=production`、`APP_DEBUG=false`、`LOG_CHANNEL=stderr` は `Dockerfile` で設定済みです。`RAWG_API_KEY` は取得を行わないため不要です。
 
 ### DB が離れていることへの対策（`Dockerfile`、`docker/Caddyfile`）
 
@@ -103,8 +103,10 @@ Railway にも東京はないため、アプリはシンガポール、DB は東
 | `num_threads 4`（Caddyfile） | PHP のスレッドを4つにする。接続はスレッドごとに1本なので、同時接続は最大4本。Supabase の無料枠の上限の中で、毎時の取得の分を残す |
 | `CACHE_STORE=file` | 集計のキャッシュを、DB ではなくコンテナの中のファイルに置く |
 | `SESSION_DRIVER=cookie` | ログイン情報を、DB ではなく暗号化したクッキーに置く。ページの HTML を返すときに DB を使わなくなる |
+| `DB_EMULATE_PREPARES=true` | SQL の「準備」と「実行」を分けず、1往復で送る |
+| `DB_SEARCH_PATH=`（空） | 接続のたびの `set search_path` を送らない（既定でも public を使う） |
 
-手元で、本番と同じイメージを手元の DB につないで確かめ、30件を同時に開いても DB への接続は4本でした。`RAWG_API_KEY` は取得を行わないため不要です。
+接続を使い回したあとも、DB との1往復に約0.1秒かかるため、表の最後の2つで往復の回数も減らしています。手元で、本番と同じイメージを手元の DB につないで確かめ、30件を同時に開いても DB への接続は4本でした。
 
 注意：変数を足したり変えたりしただけでは、アプリに届きません。staged changes から適用（Deploy）して起動し直し、変えた設定が効いているかを画面で確かめます（master-studio で、適用し忘れて設定が効いていなかったことがある）。
 
