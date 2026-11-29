@@ -117,6 +117,34 @@ function WatchButton({ game }: { game: GameDetail }) {
 }
 
 function GameFacts({ game }: { game: GameDetail }) {
+  const rating = (
+    <div className="kpi">
+      <span className="kpi-label">評価</span>
+      <span className="kpi-value">{game.metacritic ?? '—'}</span>
+      <span className="sub">
+        Metacritic（100点満点）{game.rawg_rating !== null && ` ／ RAWG ${game.rawg_rating.toFixed(2)}（5点満点）`}
+      </span>
+    </div>
+  )
+
+  // Steam で売っていないゲームは、人数・価格・レビュー数がないため、「—」を並べずに評価と発売日だけを出す
+  if (!game.on_steam) {
+    return (
+      <section className="kpis" aria-label="主な数字">
+        {rating}
+        <div className="kpi">
+          <span className="kpi-label">発売日</span>
+          <span className="kpi-value">{game.release_date ? game.release_date.replaceAll('-', '/') : '未定'}</span>
+        </div>
+        <div className="kpi">
+          <span className="kpi-label">対応機種</span>
+          <span className="kpi-value">{game.platforms.length}機種</span>
+          <span className="sub">{game.platforms.join('・')}</span>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="kpis" aria-label="主な数字">
       <div className="kpi">
@@ -133,13 +161,7 @@ function GameFacts({ game }: { game: GameDetail }) {
         <span className="kpi-value">{formatPrice(game)}</span>
         {game.discount_percent > 0 && <span className="sale-badge">セール中 {game.discount_percent}%OFF</span>}
       </div>
-      <div className="kpi">
-        <span className="kpi-label">評価</span>
-        <span className="kpi-value">{game.metacritic ?? '—'}</span>
-        <span className="sub">
-          Metacritic（100点満点）{game.rawg_rating !== null && ` ／ RAWG ${game.rawg_rating.toFixed(2)}（5点満点）`}
-        </span>
-      </div>
+      {rating}
       <div className="kpi">
         <span className="kpi-label">Steam のレビュー数</span>
         <span className="kpi-value">{game.recommendations === null ? '—' : `${formatCompact(game.recommendations)}件`}</span>

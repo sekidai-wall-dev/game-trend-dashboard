@@ -8,6 +8,7 @@ import {
   useDashboard,
   type Dashboard,
 } from '../lib/dashboard'
+import { PLATFORMS } from '../lib/platforms'
 
 /** ホーム：今遊ばれているゲームの全体像（ログインなしで見られる） */
 export function HomePage() {
@@ -18,7 +19,7 @@ export function HomePage() {
       <header className="hero">
         <h1>いま Steam で遊ばれているゲーム</h1>
         <p className="lead">
-          人気上位のゲームの「今遊んでいる人数」を毎時集め、人気の動き・ジャンル・評価・発売予定をまとめて見られるようにしています。
+          人気上位のゲームの「今遊んでいる人数」を毎時集め、人気の動き・ジャンル・評価・発売予定をまとめて見られるようにしています。Switch・PS5・Xbox のゲームは、<Link to="/platforms">機種別の評価ランキング</Link>で見られます。
         </p>
       </header>
 
@@ -121,6 +122,18 @@ function DashboardBody({ data }: { data: Dashboard }) {
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="panel" aria-labelledby="platforms-title">
+            <h2 id="platforms-title">Switch・PS5・Xbox</h2>
+            <p className="sub">遊んでいる人数を公開していない機種は、評価（Metacritic）の高い順に見られます</p>
+            <ul className="platform-links">
+              {PLATFORMS.map((p) => (
+                <li key={p.key}>
+                  <Link to={`/platforms?platform=${p.key}`}>{p.label} の評価ランキング →</Link>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
       </div>

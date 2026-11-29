@@ -1485,3 +1485,22 @@ h2[tabindex="-1"]:focus {
     white-space: normal;
   }
 }
+
+/* ===== 見つからないページ ===== */
+.not-found {
+  max-width: 40em;
+  margin: 48px auto;
+  text-align: center;
+}
+
+.platform-links {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.platform-links a {
+  font-weight: 700;
+}

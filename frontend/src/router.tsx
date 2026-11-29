@@ -9,6 +9,7 @@ import { GamePage } from './pages/GamePage'
 import { GenresPage } from './pages/GenresPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { NotFoundPage, RouteErrorPage } from './pages/NotFoundPage'
 import { PasswordPage } from './pages/PasswordPage'
 import { PlatformsPage } from './pages/PlatformsPage'
 import { RankingPage } from './pages/RankingPage'
@@ -21,6 +22,8 @@ export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage />, handle: { title: 'ログイン' } },
   {
     element: <AppLayout />,
+    // 表示中のエラーは、ライブラリの英語の画面ではなく日本語の案内を出す
+    errorElement: <RouteErrorPage />,
     children: [
       // ダッシュボードはログインなしで見られる（URL を開いた人がすぐ中身を見られるように）
       { index: true, element: <HomePage />, handle: { title: 'ホーム' } },
@@ -42,6 +45,8 @@ export const router = createBrowserRouter([
           { path: 'account/password', element: <PasswordPage />, handle: { title: 'パスワードの変更' } },
         ],
       },
+      // どのページにも当てはまらない URL
+      { path: '*', element: <NotFoundPage />, handle: { title: 'ページが見つかりません' } },
     ],
   },
 ])

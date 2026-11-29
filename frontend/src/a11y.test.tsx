@@ -10,6 +10,7 @@ import { AdminGamesPage } from './pages/AdminGamesPage'
 import { GamePage } from './pages/GamePage'
 import { GenresPage } from './pages/GenresPage'
 import { HomePage } from './pages/HomePage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { PlatformsPage } from './pages/PlatformsPage'
 import { RankingPage } from './pages/RankingPage'
 import { RatingsPage } from './pages/RatingsPage'
@@ -113,6 +114,7 @@ const PAGES: [string, string, React.ComponentType, string][] = [
   ['/ratings', '/ratings', RatingsPage, '評価が高いのに'],
   ['/releases', '/releases?month=2026-12&platform=switch', ReleasesPage, '新作'],
   ['/platforms', '/platforms?platform=switch', PlatformsPage, 'Switch だけのゲーム'],
+  ['*', '/no-such-page', NotFoundPage, 'ページが見つかりません'],
   ['/games/:id', '/games/1', GamePage, '遊んでいる人数の推移'],
   ['/watchlist', '/watchlist', WatchlistPage, 'テストゲーム'],
   ['/admin/collection', '/admin/collection', AdminCollectionPage, '今遊んでいる人数'],
@@ -141,6 +143,10 @@ describe('機種別', () => {
     await renderAt('/games/:id', '/games/2', <GamePage />, 'Switch だけのゲーム')
     await vi.waitFor(() => expect(container.textContent).toContain('Steam では売っていないため'))
     expect(container.textContent).not.toContain('遊んでいる人数の推移')
+    // Steam の項目（人数・価格・レビュー数）は「—」を並べずに出さない
+    expect(container.textContent).toContain('対応機種')
+    expect(container.textContent).not.toContain('Steam のレビュー数')
+    expect(await violations()).toEqual([])
   })
 
   it('Steam で人数を集めているゲームだけ、Steam の人数を出す', async () => {
