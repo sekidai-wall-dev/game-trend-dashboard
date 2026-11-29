@@ -87,7 +87,11 @@ input {
 }
 
 /* 共通レイアウト */
+/* ヘッダーは画面の上に固定する（下へ読み進めても、ほかの画面へすぐ移れるように） */
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -95,6 +99,11 @@ input {
   padding: 12px 24px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
+}
+
+/* 固定したヘッダーの下に、フォーカスやページ内リンクの移動先が隠れないようにする */
+html {
+  scroll-padding-top: 72px;
 }
 
 .app-title {
@@ -708,7 +717,7 @@ h2[tabindex="-1"]:focus {
   position: absolute;
   top: -100px;
   left: 8px;
-  z-index: 10;
+  z-index: 30;
   padding: 8px 12px;
   border-radius: 6px;
   background: var(--accent);
@@ -1253,6 +1262,11 @@ h2[tabindex="-1"]:focus {
 @media (max-width: 700px) {
   .app-header {
     padding: 10px 16px;
+  }
+
+  /* スマホの幅では、メニューが2段目に回ってヘッダーが高くなる */
+  html {
+    scroll-padding-top: 112px;
   }
 
   .app-user {
