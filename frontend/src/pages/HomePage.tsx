@@ -65,7 +65,7 @@ function DashboardBody({ data }: { data: Dashboard }) {
           <ol className="ranking">
             {data.top.map((game, i) => (
               <li key={game.id} className="ranking-row">
-                <span className="rank">{i + 1}</span>
+                <span className={`rank rank-${i + 1}`}>{i + 1}位</span>
                 <GameThumb src={game.image_url} name={game.name} />
                 <span className="ranking-name">
                   <Link to={`/games/${game.id}`}>{game.name ?? '（名前を取得中）'}</Link>

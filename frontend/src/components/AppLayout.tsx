@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ROLE_LABELS, useLogout, useMe } from '../lib/auth'
 import { useDocumentTitle } from '../lib/pageTitle'
+import { ThemeToggle } from './ThemeToggle'
 
 export function AppLayout() {
   const navigate = useNavigate()
@@ -51,6 +52,7 @@ export function AppLayout() {
           {user?.can.view_audit_logs && <NavLink to="/audit-logs">操作履歴</NavLink>}
           {user?.can.manage_users && <NavLink to="/admin/users">ユーザー管理</NavLink>}
         </nav>
+        <ThemeToggle />
         {user === null && (
           <div className="app-user">
             <Link to="/login">ログイン</Link>

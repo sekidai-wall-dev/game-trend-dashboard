@@ -1,47 +1,82 @@
+/*
+ * 見た目：レトロゲーム風。明るい表示は紙の説明書、暗い表示はゲームセンターの画面をイメージしている。
+ * 表示の色は html 要素の data-theme（light / dark）で切り替える（src/lib/theme.ts、ヘッダーの切り替えボタン）。
+ * 見出し・メニュー・大きな数字はドット文字（DotGothic16）、本文・表・ゲーム名は読みやすいゴシック（BIZ UDPゴシック）
+ */
 :root {
-  --text: #374151;
-  --text-h: #111827;
-  --bg: #fff;
-  --surface: #f9fafb;
-  --border: #e5e7eb;
-  --accent: #2563eb;
-  --danger: #dc2626;
+  --text: #3b3742;
+  --text-h: #1f1c24;
+  --bg: #fbf8f1;
+  --surface: #ffffff;
+  --border: #d9d2c4;
+  /* カードの太い枠線と、ずらした影 */
+  --line: #26232b;
+  --shadow: #26232b;
+  --accent: #b8271e;
+  /* --accent を背景にしたときの文字の色 */
+  --on-accent: #ffffff;
+  --danger: #b8271e;
+  --header-bg: #26232b;
+  --header-text: #ffffff;
+  --header-link: #e8e4dc;
+  --highlight: #ffd23f;
+  --highlight-text: #26232b;
+  --kpi-label: #b8271e;
+  /* 順位のメダル（文字は --highlight-text） */
+  --gold: #ffd23f;
+  --silver: #dcdad6;
+  --bronze: #f0b47a;
 
-  font: 16px/1.6 system-ui, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-  color-scheme: light dark;
+  --font-body: 'BIZ UDPGothic', 'Hiragino Sans', 'Meiryo', sans-serif;
+  --font-dot: 'DotGothic16', 'BIZ UDPGothic', sans-serif;
+
+  font: 16px/1.65 var(--font-body);
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #d1d5db;
-    --text-h: #f9fafb;
-    --bg: #111827;
-    --surface: #1f2937;
-    --border: #374151;
-    --accent: #60a5fa;
-    --danger: #f87171;
-  }
+:root[data-theme='dark'] {
+  --text: #d6d8de;
+  --text-h: #ffffff;
+  --bg: #14161c;
+  --surface: #1d2029;
+  --border: #3a3f4b;
+  --line: #4a4f5c;
+  --shadow: #000000;
+  --accent: #ff7a70;
+  --on-accent: #26232b;
+  --danger: #ff7a70;
+  --header-bg: #b8271e;
+  --header-text: #ffffff;
+  --header-link: #ffe4e1;
+  --kpi-label: #ffd23f;
+
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
 }
 
+/* ドット文字は太字を持たないため、太さは標準のまま使う */
 h1,
-h2 {
+h2,
+h3 {
   color: var(--text-h);
-  line-height: 1.3;
+  line-height: 1.35;
+  font-family: var(--font-dot);
+  font-weight: 400;
 }
 
 button {
   font: inherit;
   padding: 6px 16px;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
+  border: 2px solid var(--accent);
+  border-radius: 0;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   cursor: pointer;
 }
 
@@ -72,7 +107,7 @@ input {
   font: inherit;
   padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--bg);
   color: var(--text-h);
 }
@@ -96,9 +131,25 @@ input {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 24px;
-  padding: 12px 24px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  padding: 10px 24px;
+  border-bottom: 3px solid var(--line);
+  background: var(--header-bg);
+  color: var(--header-text);
+}
+
+.app-header a {
+  color: var(--header-link);
+}
+
+/* ヘッダーの地の色では、赤いフォーカスの枠が見えにくいため黄色にする */
+.app-header :focus-visible {
+  outline-color: var(--highlight);
+}
+
+.app-header button {
+  border-color: var(--header-link);
+  background: transparent;
+  color: var(--header-text);
 }
 
 /* 固定したヘッダーの下に、フォーカスやページ内リンクの移動先が隠れないようにする */
@@ -106,10 +157,12 @@ html {
   scroll-padding-top: 72px;
 }
 
-.app-title {
-  font-weight: 700;
-  color: var(--text-h);
+.app-header .app-title {
+  font-family: var(--font-dot);
+  font-size: 1.2rem;
+  color: var(--header-text);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .app-nav {
@@ -120,14 +173,38 @@ html {
 }
 
 .app-nav a {
-  color: var(--text);
+  padding: 0 8px;
+  font-family: var(--font-dot);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.app-nav a.active {
-  color: var(--accent);
-  font-weight: 700;
+.app-nav a:hover {
+  text-decoration: underline;
+}
+
+.app-header .app-nav a.active {
+  background: var(--highlight);
+  color: var(--highlight-text);
+}
+
+/* 明るい・暗いの切り替え */
+.theme-toggle {
+  display: inline-flex;
+  border: 2px solid var(--header-link);
+}
+
+.app-header .theme-toggle button {
+  padding: 0 10px;
+  border: 0;
+  font-family: var(--font-dot);
+  font-size: 0.9rem;
+  color: var(--header-link);
+}
+
+.app-header .theme-toggle button[aria-pressed='true'] {
+  background: var(--highlight);
+  color: var(--highlight-text);
 }
 
 .app-user {
@@ -179,9 +256,9 @@ a {
 
 .button-link {
   padding: 6px 16px;
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   text-decoration: none;
 }
 
@@ -228,7 +305,7 @@ select {
   font: inherit;
   padding: 6px 8px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--bg);
   color: var(--text-h);
 }
@@ -238,7 +315,7 @@ select {
   overflow: auto;
   max-height: 70vh;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .data-table {
@@ -323,7 +400,7 @@ textarea {
   font: inherit;
   padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--bg);
   color: var(--text-h);
   resize: vertical;
@@ -356,7 +433,7 @@ textarea {
 .notice {
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface);
 }
 
@@ -462,7 +539,7 @@ button.small {
   margin: 16px 0 0;
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface);
 }
 
@@ -512,7 +589,7 @@ button.link {
   padding: 0 6px;
   border-radius: 999px;
   background: var(--danger);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.75em;
   font-weight: 700;
 }
@@ -590,7 +667,7 @@ button.link {
   margin: 8px 0 0;
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface);
   font: 0.85em/1.5 ui-monospace, Consolas, monospace;
 }
@@ -658,7 +735,7 @@ button.link {
   margin: 16px 0;
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .add-user summary {
@@ -719,9 +796,9 @@ h2[tabindex="-1"]:focus {
   left: 8px;
   z-index: 30;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .skip-link:focus {
@@ -738,36 +815,34 @@ h2[tabindex="-1"]:focus {
 
 /* ===== ダッシュボード ===== */
 :root {
-  /* 文字にも使うので、白い背景で 4.5:1 以上の濃さにする（src/contrast.test.ts） */
-  --up: #15803d;
-  --down: #dc2626;
-  --sale: #f59e0b;
+  /* 文字にも使うので、背景に対して 4.5:1 以上の濃さにする（src/contrast.test.ts） */
+  --up: #1d7a33;
+  --down: #b8271e;
+  --sale: #ffd23f;
   /* 注意の文字（一部失敗など）。--sale は背景用で、文字には薄すぎる */
-  --warn: #b45309;
+  --warn: #93500a;
   /* ジャンルの色分け。隣り合っても見分けやすい色相を選ぶ */
-  --cat-1: #2563eb;
-  --cat-2: #ea580c;
-  --cat-3: #059669;
-  --cat-4: #9333ea;
-  --cat-5: #db2777;
-  --cat-other: #6b7280;
-  --card-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 2px 8px rgb(0 0 0 / 4%);
+  --cat-1: #1f5fbf;
+  --cat-2: #b8271e;
+  --cat-3: #1d7a33;
+  --cat-4: #7a3fc4;
+  --cat-5: #b45a0a;
+  --cat-other: #6b6570;
+  /* カードの影：ぼかさず、右下にずらして描く（ドット絵のような手触り） */
+  --card-shadow: 4px 4px 0 var(--shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --up: #4ade80;
-    --down: #f87171;
-    --sale: #fbbf24;
-    --warn: #fbbf24;
-    --cat-1: #60a5fa;
-    --cat-2: #fb923c;
-    --cat-3: #34d399;
-    --cat-4: #c084fc;
-    --cat-5: #f472b6;
-    --cat-other: #6b7280;
-    --card-shadow: none;
-  }
+:root[data-theme='dark'] {
+  --up: #6ee36a;
+  --down: #ff7a70;
+  --sale: #ffd23f;
+  --warn: #ffd23f;
+  --cat-1: #5aa9ff;
+  --cat-2: #ff7a70;
+  --cat-3: #6ee36a;
+  --cat-4: #c792ff;
+  --cat-5: #ffb44f;
+  --cat-other: #8b909c;
 }
 
 .hero {
@@ -776,7 +851,7 @@ h2[tabindex="-1"]:focus {
 
 .hero h1 {
   margin: 0 0 4px;
-  font-size: 1.75rem;
+  font-size: 1.9rem;
 }
 
 .lead {
@@ -795,20 +870,27 @@ h2[tabindex="-1"]:focus {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
   background: var(--surface);
   box-shadow: var(--card-shadow);
 }
 
+/* 最初の数字（いちばん大事な数字）だけ、影を赤くして目立たせる */
+.kpis .kpi:first-child {
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
 .kpi-label {
+  font-family: var(--font-dot);
   font-size: 0.85rem;
+  color: var(--kpi-label);
 }
 
 .kpi-value {
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-family: var(--font-dot);
+  font-size: 1.75rem;
+  line-height: 1.3;
   color: var(--text-h);
   font-variant-numeric: tabular-nums;
 }
@@ -833,15 +915,19 @@ h2[tabindex="-1"]:focus {
 
 .panel {
   padding: 16px 18px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg);
+  border: 2px solid var(--line);
+  background: var(--surface);
   box-shadow: var(--card-shadow);
 }
 
 .panel h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+}
+
+.panel h2::before {
+  content: '■ ';
+  color: var(--accent);
 }
 
 .panel > .sub {
@@ -864,7 +950,7 @@ h2[tabindex="-1"]:focus {
 
 .ranking-row {
   display: grid;
-  grid-template-columns: 2em 92px minmax(0, 1fr) auto 96px;
+  grid-template-columns: 3em 92px minmax(0, 1fr) auto 96px;
   align-items: center;
   gap: 12px;
   padding: 8px 0;
@@ -872,10 +958,27 @@ h2[tabindex="-1"]:focus {
 }
 
 .rank {
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-family: var(--font-dot);
+  font-size: 1.05rem;
   color: var(--text-h);
   text-align: center;
+  white-space: nowrap;
+}
+
+/* 1〜3位は、金・銀・銅のメダル */
+.rank-1,
+.rank-2,
+.rank-3 {
+  background: var(--gold);
+  color: var(--highlight-text);
+}
+
+.rank-2 {
+  background: var(--silver);
+}
+
+.rank-3 {
+  background: var(--bronze);
 }
 
 .ranking-name {
@@ -906,7 +1009,7 @@ h2[tabindex="-1"]:focus {
 
 @media (max-width: 600px) {
   .ranking-row {
-    grid-template-columns: 1.5em 64px minmax(0, 1fr) auto;
+    grid-template-columns: 2.6em 64px minmax(0, 1fr) auto;
   }
 
   .ranking-row .sparkline {
@@ -917,7 +1020,7 @@ h2[tabindex="-1"]:focus {
 .thumb {
   display: block;
   object-fit: cover;
-  border-radius: 6px;
+  border: 1px solid var(--line);
   background: var(--surface);
 }
 
@@ -989,11 +1092,10 @@ h2[tabindex="-1"]:focus {
 }
 
 .chips li {
-  padding: 0 8px;
+  padding: 0 6px;
   font-size: 0.75rem;
   line-height: 1.7;
-  border-radius: 999px;
-  background: var(--surface);
+  background: var(--bg);
   border: 1px solid var(--border);
 }
 
@@ -1073,15 +1175,13 @@ h2[tabindex="-1"]:focus {
   padding: 0 8px;
   font-size: 0.8rem;
   font-weight: 700;
-  border-radius: 4px;
   background: var(--sale);
-  color: #111827;
+  color: var(--highlight-text);
 }
 
 .segmented {
   display: inline-flex;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
+  border: 2px solid var(--accent);
   overflow: hidden;
 }
 
@@ -1095,7 +1195,7 @@ h2[tabindex="-1"]:focus {
 
 .segmented button[aria-pressed='true'] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .chart {
@@ -1137,7 +1237,7 @@ h2[tabindex="-1"]:focus {
   gap: 2px;
   padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--bg);
   font-size: 0.85em;
 }
@@ -1154,7 +1254,9 @@ h2[tabindex="-1"]:focus {
 
 .release-day {
   margin: 16px 0 8px;
-  font-size: 1rem;
+  font-family: var(--font-dot);
+  font-weight: 400;
+  font-size: 1.05rem;
   color: var(--text-h);
 }
 
@@ -1244,7 +1346,7 @@ h2[tabindex="-1"]:focus {
 
 .freshness {
   padding: 10px 14px;
-  border-radius: 6px;
+  border-radius: 0;
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -1261,12 +1363,23 @@ h2[tabindex="-1"]:focus {
 /* スマホの幅：メニューを2段目に回し、横にスクロールできる1列にする（縦に潰れないように） */
 @media (max-width: 700px) {
   .app-header {
-    padding: 10px 16px;
+    gap: 6px 8px;
+    padding: 8px 12px;
+  }
+
+  /* 題名・切り替え・ログインを1段に収め、固定したヘッダーが画面を取りすぎないようにする */
+  .app-header .app-title {
+    font-size: 0.95rem;
+  }
+
+  .app-header .theme-toggle button {
+    padding: 0 6px;
+    font-size: 0.8rem;
   }
 
   /* スマホの幅では、メニューが2段目に回ってヘッダーが高くなる */
   html {
-    scroll-padding-top: 112px;
+    scroll-padding-top: 104px;
   }
 
   .app-user {
@@ -1274,6 +1387,7 @@ h2[tabindex="-1"]:focus {
   }
 
   .app-nav {
+    margin: 0 -8px;
     order: 3;
     flex: 1 0 100%;
     flex-wrap: nowrap;

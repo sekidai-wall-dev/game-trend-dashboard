@@ -15,11 +15,11 @@ function readThemes(): { light: Theme; dark: Theme } {
   const css = readFileSync('src/index.css', 'utf8')
   const light: Theme = {}
   const dark: Theme = {}
-  // 暗い表示の @media の中かどうかは、波かっこの深さで判断する
+  // 暗い表示（:root[data-theme='dark']）の中かどうかは、波かっこの深さで判断する
   let depth = 0
   let darkDepth: number | null = null
   for (const line of css.split('\n')) {
-    if (line.includes('prefers-color-scheme: dark')) darkDepth = depth
+    if (line.includes("[data-theme='dark']")) darkDepth = depth
     const m = line.match(/^\s*(--[\w-]+):\s*(#[0-9a-f]{3,6})\s*;/i)
     if (m) (darkDepth !== null ? dark : light)[m[1]] = m[2]
     depth += (line.match(/{/g) ?? []).length - (line.match(/}/g) ?? []).length
@@ -62,6 +62,22 @@ const PAIRS: [string, string, number][] = [
   ['--cat-4', '--bg', 3],
   ['--cat-5', '--bg', 3],
   ['--cat-other', '--bg', 3],
+  ['--cat-1', '--surface', 3],
+  ['--cat-2', '--surface', 3],
+  ['--cat-3', '--surface', 3],
+  ['--cat-4', '--surface', 3],
+  ['--cat-5', '--surface', 3],
+  ['--text', '--surface', 4.5],
+  ['--accent', '--surface', 4.5],
+  ['--kpi-label', '--surface', 4.5],
+  ['--on-accent', '--accent', 4.5],
+  ['--header-text', '--header-bg', 4.5],
+  ['--header-link', '--header-bg', 4.5],
+  ['--highlight', '--header-bg', 3],
+  ['--highlight-text', '--highlight', 4.5],
+  ['--highlight-text', '--gold', 4.5],
+  ['--highlight-text', '--silver', 4.5],
+  ['--highlight-text', '--bronze', 4.5],
 ]
 
 describe('色のコントラスト', () => {
@@ -81,7 +97,7 @@ describe('色のコントラスト', () => {
   }
 
   it('セールの札（黄色の背景に濃い文字）', () => {
-    expect(contrast(themes.light['--sale'], '#111827')).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(themes.dark['--sale'], '#111827')).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(themes.light['--sale'], themes.light['--highlight-text'])).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(themes.dark['--sale'], themes.dark['--highlight-text'])).toBeGreaterThanOrEqual(4.5)
   })
 })
