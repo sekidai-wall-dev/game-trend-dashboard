@@ -41,6 +41,10 @@ export type GameDetail = {
   image_url: string | null
   store_url: string | null
   rawg_url: string | null
+  /** Steam で売っているか（PlayStation・Switch・Xbox だけのゲームは false） */
+  on_steam: boolean
+  /** Steam で人数を集めているか */
+  tracked: boolean
   release_date: string | null
   coming_soon: boolean
   is_free: boolean

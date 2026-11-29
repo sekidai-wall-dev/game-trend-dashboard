@@ -140,4 +140,44 @@ class InsightsApiTest extends TestCase
 
         $this->getJson('/api/releases?month=2026-13')->assertUnprocessable();
     }
+
+    public function test_発売カレンダーは機種で絞り込める。pc_は_steam_で売るゲームも含む(): void
+    {
+        Game::create(['name' => 'Switch 版', 'release_date' => '2026-12-05', 'platforms' => ['Nintendo Switch']]);
+        Game::create(['name' => 'Steam', 'steam_appid' => 5, 'release_date' => '2026-12-10']);
+        Game::create(['name' => 'PS5 と PC', 'release_date' => '2026-12-10', 'platforms' => ['PlayStation 5', 'PC']]);
+
+        $this->getJson('/api/releases?month=2026-12&platform=switch')->assertOk()
+            ->assertJsonPath('games.*.name', ['Switch 版'])
+            ->assertJsonPath('months.1', ['month' => '2026-12', 'count' => 1]);
+        $this->getJson('/api/releases?month=2026-12&platform=pc')->assertOk()
+            ->assertJsonPath('games.*.name', ['PS5 と PC', 'Steam']);
+        $this->getJson('/api/releases?month=2026-12')->assertOk()->assertJsonCount(3, 'games');
+        $this->getJson('/api/releases?platform=wii')->assertUnprocessable();
+    }
+
+    public function test_機種別は評価の高い順に、その機種の発売後のゲームだけを返し、steam_の人数も付ける(): void
+    {
+        $switch = ['platforms' => ['Nintendo Switch']];
+        Game::create(['name' => 'ゼルダ', 'metacritic' => 97, 'release_date' => '2017-03-03', ...$switch]);
+        Game::create(['name' => '昔のゲームの再配信', 'metacritic' => 99, 'release_date' => '1998-11-21', ...$switch]);
+        Game::create(['name' => '評価なし', 'release_date' => '2020-01-01', ...$switch]);
+        Game::create(['name' => 'PS5 だけ', 'metacritic' => 98, 'release_date' => '2021-01-01', 'platforms' => ['PlayStation 5']]);
+        Game::create(['name' => '発売予定', 'release_date' => '2027-01-28', ...$switch]);
+        $this->game('Hades', 3000, attributes: ['metacritic' => 93, 'release_date' => '2020-09-17', 'platforms' => ['PC', 'Nintendo Switch']]);
+
+        $this->getJson('/api/platforms?platform=switch')->assertOk()
+            ->assertJsonPath('platform', 'switch')
+            ->assertJsonPath('platforms.*.key', ['switch', 'playstation', 'xbox'])
+            ->assertJsonPath('top.*.name', ['ゼルダ', 'Hades'])
+            ->assertJsonPath('top.0.on_steam', false)
+            ->assertJsonPath('top.0.steam_players', null)
+            ->assertJsonPath('top.1.on_steam', true)
+            ->assertJsonPath('top.1.steam_players', 3000)
+            ->assertJsonPath('upcoming.*.name', ['発売予定']);
+
+        $this->getJson('/api/platforms?platform=playstation')->assertOk()->assertJsonPath('top.*.name', ['PS5 だけ']);
+        // PC は Steam のランキングで見られるため、機種別には出さない
+        $this->getJson('/api/platforms?platform=pc')->assertUnprocessable();
+    }
 }

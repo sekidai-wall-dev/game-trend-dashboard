@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -32,5 +33,27 @@ class Game extends Model
     public function genres(): BelongsToMany
     {
         return $this->belongsToMany(Genre::class);
+    }
+
+    /** 絞り込みに使える機種のキー（config/platforms.php の機種と、PC） */
+    public static function platformKeys(): array
+    {
+        return [...array_keys(config('platforms')), 'pc'];
+    }
+
+    /**
+     * 機種で絞り込む。PC は「Steam で売っている」か「RAWG の対応機種に PC がある」もの
+     * （Steam の人気上位から入ったゲームは、RAWG の対応機種を持たないことがあるため）
+     *
+     * @param  Builder<Game>  $query
+     */
+    public function scopeOnPlatform(Builder $query, string $key): void
+    {
+        if ($key === 'pc') {
+            $query->where(fn (Builder $q) => $q->whereNotNull('steam_appid')->orWhereJsonContains('platforms', 'PC'));
+
+            return;
+        }
+        $query->whereJsonContains('platforms', config("platforms.{$key}.name"));
     }
 }

@@ -10,6 +10,7 @@ import { AdminGamesPage } from './pages/AdminGamesPage'
 import { GamePage } from './pages/GamePage'
 import { GenresPage } from './pages/GenresPage'
 import { HomePage } from './pages/HomePage'
+import { PlatformsPage } from './pages/PlatformsPage'
 import { RankingPage } from './pages/RankingPage'
 import { RatingsPage } from './pages/RatingsPage'
 import { ReleasesPage } from './pages/ReleasesPage'
@@ -43,7 +44,16 @@ const API: Record<string, unknown> = {
     games: [{ id: 2, name: '新作', image_url: null, release_date: '2026-12-01', platforms: ['PC'], is_free: false, price_jpy: 3000, genres: ['RPG'] }],
     undated: [],
   },
-  '/api/games/1': { data: { ...game, store_url: 'https://store.steampowered.com/app/1/', rawg_url: null, release_date: '2020-01-01', coming_soon: false, is_free: false, price_jpy: 2000, discount_percent: 0, metacritic: 90, rawg_rating: null, recommendations: 5000, platforms: ['PC'], genres: ['RPG'], peak_30d: 2000 } },
+  '/api/games/1': { data: { ...game, store_url: 'https://store.steampowered.com/app/1/', rawg_url: null, on_steam: true, tracked: true, release_date: '2020-01-01', coming_soon: false, is_free: false, price_jpy: 2000, discount_percent: 0, metacritic: 90, rawg_rating: null, recommendations: 5000, platforms: ['PC'], genres: ['RPG'], peak_30d: 2000 } },
+  '/api/games/2': { data: { id: 2, name: 'Switch だけのゲーム', image_url: null, players: null, change_pct: null, store_url: null, rawg_url: 'https://rawg.io/games/x', on_steam: false, tracked: false, release_date: '2017-03-03', coming_soon: false, is_free: false, price_jpy: null, discount_percent: 0, metacritic: 97, rawg_rating: 4.5, recommendations: null, platforms: ['Nintendo Switch'], genres: ['アクション'], peak_30d: null } },
+  '/api/platforms': {
+    platform: 'switch',
+    top: [
+      { id: 2, name: 'Switch だけのゲーム', image_url: null, release_date: '2017-03-03', metacritic: 97, rawg_rating: 4.5, on_steam: false, steam_players: null, platforms: ['Nintendo Switch'], genres: ['アクション'] },
+      { ...game, release_date: '2020-09-17', metacritic: 93, rawg_rating: 4.4, on_steam: true, steam_players: 3000, platforms: ['PC', 'Nintendo Switch'], genres: [] },
+    ],
+    upcoming: [{ id: 3, name: '発売予定', image_url: null, release_date: '2027-01-28', platforms: ['Nintendo Switch'], genres: [] }],
+  },
   '/api/games/1/players': { range: '7d', granularity: 'hour', points: [{ t: '2026-11-24T08:00:00+00:00', players: 1 }] },
   '/api/me/watchlist': { data: [{ ...game, release_date: null, coming_soon: false, is_free: false, price_jpy: 2000, discount_percent: 0, trend: [], genres: [] }] },
   '/api/admin/collection': {
@@ -101,7 +111,8 @@ const PAGES: [string, string, React.ComponentType, string][] = [
   ['/ranking', '/ranking', RankingPage, 'テストゲーム'],
   ['/genres', '/genres', GenresPage, 'ジャンルごとの数字'],
   ['/ratings', '/ratings', RatingsPage, '評価が高いのに'],
-  ['/releases', '/releases?month=2026-12', ReleasesPage, '新作'],
+  ['/releases', '/releases?month=2026-12&platform=switch', ReleasesPage, '新作'],
+  ['/platforms', '/platforms?platform=switch', PlatformsPage, 'Switch だけのゲーム'],
   ['/games/:id', '/games/1', GamePage, '遊んでいる人数の推移'],
   ['/watchlist', '/watchlist', WatchlistPage, 'テストゲーム'],
   ['/admin/collection', '/admin/collection', AdminCollectionPage, '今遊んでいる人数'],
@@ -123,6 +134,21 @@ describe('アクセシビリティ（axe-core）', () => {
       expect(await violations()).toEqual([])
     })
   }
+})
+
+describe('機種別', () => {
+  it('Steam で売っていないゲームは、人数のグラフの代わりに理由を出す', async () => {
+    await renderAt('/games/:id', '/games/2', <GamePage />, 'Switch だけのゲーム')
+    await vi.waitFor(() => expect(container.textContent).toContain('Steam では売っていないため'))
+    expect(container.textContent).not.toContain('遊んでいる人数の推移')
+  })
+
+  it('Steam で人数を集めているゲームだけ、Steam の人数を出す', async () => {
+    await renderAt('/platforms', '/platforms', <PlatformsPage />, 'Switch だけのゲーム')
+    const rows = [...container.querySelectorAll('.platform-row')].map((r) => r.textContent)
+    expect(rows[0]).toContain('Steam なし')
+    expect(rows[1]).toContain('3,000人')
+  })
 })
 
 describe('公開デモの admin（見るだけ）', () => {

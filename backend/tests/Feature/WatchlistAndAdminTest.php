@@ -108,9 +108,9 @@ class WatchlistAndAdminTest extends TestCase
         FetchRun::create(['job' => 'players', 'status' => 'partial', 'total' => 100, 'succeeded' => 97, 'failed' => 3, 'started_at' => '2026-11-24 08:07:00', 'finished_at' => '2026-11-24 08:07:40']);
 
         $this->actingAs($this->admin)->getJson('/api/admin/collection')->assertOk()
-            ->assertJsonPath('jobs.3.job', 'players')
-            ->assertJsonPath('jobs.3.last.status', 'partial')
-            ->assertJsonPath('jobs.3.last.duration_sec', 40)
+            ->assertJsonPath('jobs.4.job', 'players')
+            ->assertJsonPath('jobs.4.last.status', 'partial')
+            ->assertJsonPath('jobs.4.last.duration_sec', 40)
             ->assertJsonPath('jobs.0.last', null)
             ->assertJsonPath('meta.total', 2);
 

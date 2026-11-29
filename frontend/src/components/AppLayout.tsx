@@ -45,6 +45,7 @@ export function AppLayout() {
           <NavLink to="/ranking">ランキング</NavLink>
           <NavLink to="/genres">ジャンル</NavLink>
           <NavLink to="/ratings">評価と人気</NavLink>
+          <NavLink to="/platforms">機種別</NavLink>
           <NavLink to="/releases">発売カレンダー</NavLink>
           {user && <NavLink to="/watchlist">ウォッチリスト</NavLink>}
           {user?.can.manage_games && <NavLink to="/admin/collection">取得の状況</NavLink>}

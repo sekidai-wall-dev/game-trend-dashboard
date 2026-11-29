@@ -146,10 +146,15 @@ export type ReleaseReport = {
   undated: ReleaseGame[]
 }
 
-export function useReleases(month: string | null) {
+/** platform：機種の絞り込み（lib/platforms.ts の RELEASE_PLATFORMS）。null ならすべて */
+export function useReleases(month: string | null, platform: string | null = null) {
+  const params = new URLSearchParams()
+  if (month) params.set('month', month)
+  if (platform) params.set('platform', platform)
+  const query = params.toString()
   return useQuery({
-    queryKey: ['releases', month],
-    queryFn: () => apiFetch<ReleaseReport>(`/api/releases${month ? `?month=${month}` : ''}`),
+    queryKey: ['releases', month, platform],
+    queryFn: () => apiFetch<ReleaseReport>(`/api/releases${query ? `?${query}` : ''}`),
     staleTime: STALE_TIME,
     placeholderData: (previous) => previous,
   })

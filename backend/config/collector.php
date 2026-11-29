@@ -17,5 +17,9 @@ return [
     'upcoming_days' => 90,
     'upcoming_pages' => 3,
 
+    // 機種別（config/platforms.php）：評価の上位を何本と、発売予定を何日先まで取るか（機種ごとに1日2回の呼び出し）
+    'platform_top_count' => 30,
+    'platform_upcoming_days' => 365,
+
     'http_timeout' => 10,
 ];

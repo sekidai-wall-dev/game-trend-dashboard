@@ -24,6 +24,7 @@ class AdminCollectionController extends Controller
         'top_games' => 'Steam の人気上位を取得',
         'steam_details' => 'ゲームの詳細（価格・ジャンル・評価）',
         'upcoming' => '発売予定（RAWG）',
+        'platform_games' => '機種別の高評価と発売予定（RAWG）',
         'players' => '今遊んでいる人数',
         'aggregate_daily' => '1日ごとの集計',
         'prune_snapshots' => '古いデータの削除',

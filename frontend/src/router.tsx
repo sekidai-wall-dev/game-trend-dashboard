@@ -10,6 +10,7 @@ import { GenresPage } from './pages/GenresPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { PasswordPage } from './pages/PasswordPage'
+import { PlatformsPage } from './pages/PlatformsPage'
 import { RankingPage } from './pages/RankingPage'
 import { RatingsPage } from './pages/RatingsPage'
 import { WatchlistPage } from './pages/WatchlistPage'
@@ -26,6 +27,7 @@ export const router = createBrowserRouter([
       { path: 'ranking', element: <RankingPage />, handle: { title: 'ランキング' } },
       { path: 'genres', element: <GenresPage />, handle: { title: 'ジャンルの比較' } },
       { path: 'ratings', element: <RatingsPage />, handle: { title: '評価と人気' } },
+      { path: 'platforms', element: <PlatformsPage />, handle: { title: '機種別の高評価ゲーム' } },
       { path: 'releases', element: <ReleasesPage />, handle: { title: '発売カレンダー' } },
       { path: 'games/:id', element: <GamePage />, handle: { title: 'ゲームの詳細' } },
       {

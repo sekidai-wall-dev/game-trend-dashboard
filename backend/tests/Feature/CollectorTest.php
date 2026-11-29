@@ -184,6 +184,50 @@ class CollectorTest extends TestCase
         Http::assertSentCount(3);
     }
 
+    public function test_機種別は評価の上位と発売予定を取り、新しく見つけた_steam_のゲームは人数を集める対象にしない(): void
+    {
+        $steamGame = Game::create(['steam_appid' => 100, 'name' => 'Steam の人気上位から入ったゲーム', 'tracked' => true]);
+        $item = fn (int $id, string $name, string $released, ?int $metacritic, bool $steam) => [
+            'id' => $id, 'slug' => "game-{$id}", 'name' => $name, 'released' => $released, 'metacritic' => $metacritic,
+            'rating' => 4.5, 'ratings_count' => 10, 'genres' => [['slug' => 'action']],
+            'platforms' => [['platform' => ['name' => 'Nintendo Switch']], ...($steam ? [['platform' => ['name' => 'PC']]] : [])],
+            'stores' => $steam ? [['store' => ['slug' => 'steam']]] : [],
+        ];
+        Http::fake(function (Request $request) use ($item) {
+            if (preg_match('#/games/(\d+)/stores#', $request->url(), $m)) {
+                $appid = ['1' => 100, '2' => 200][$m[1]];
+
+                return Http::response(['results' => [['url' => "https://store.steampowered.com/app/{$appid}/"]]]);
+            }
+            $query = $request->data();
+            // Switch 以外の機種は空にする
+            if ((int) ($query['platforms'] ?? 0) !== 7) {
+                return Http::response(['next' => null, 'results' => []]);
+            }
+
+            return Http::response($query['ordering'] === '-metacritic'
+                ? ['results' => [
+                    $item(1, 'Steam でも売る（既存）', '2020-09-17', 93, true),
+                    $item(2, 'Steam でも売る（新規）', '2021-05-01', 90, true),
+                    $item(3, 'Switch だけ', '2017-03-03', 97, false),
+                ]]
+                : ['next' => null, 'results' => [$item(4, '発売予定', '2027-01-28', null, false)]]);
+        });
+
+        $this->collect('platform_games');
+
+        $steamGame->refresh();
+        $this->assertSame([1, true, ['Nintendo Switch', 'PC']], [$steamGame->rawg_id, $steamGame->tracked, $steamGame->platforms]);
+        $this->assertSame([200, false], [Game::where('rawg_id', 2)->value('steam_appid'), Game::where('rawg_id', 2)->value('tracked')]);
+        $this->assertSame([null, 97], [Game::where('rawg_id', 3)->value('steam_appid'), Game::where('rawg_id', 3)->value('metacritic')]);
+        $this->assertTrue(Game::where('rawg_id', 4)->sole()->coming_soon);
+
+        $run = FetchRun::where('job', 'platform_games')->sole();
+        $this->assertSame(['success', 4, 4], [$run->status, $run->total, $run->succeeded]);
+        // 機種ごとに2回（評価の上位、発売予定）と、Steam でも売る新しいゲームのストア一覧2回
+        Http::assertSentCount(3 * 2 + 2);
+    }
+
     public function test_古い毎時の人数は90日で消す(): void
     {
         $game = Game::create(['steam_appid' => 1]);

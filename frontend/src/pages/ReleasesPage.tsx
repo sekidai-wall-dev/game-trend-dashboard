@@ -3,19 +3,30 @@ import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 
 import { GameThumb, GenreChips } from '../components/GameParts'
 import { formatPrice, formatReleaseDate } from '../lib/dashboard'
 import { formatMonth, groupByDate, shiftMonth, useReleases, type ReleaseGame } from '../lib/insights'
+import { isReleasePlatformKey, RELEASE_PLATFORMS } from '../lib/platforms'
 
-/** 発売カレンダー：月ごとの発売予定。表示する月は URL に入れる */
+/** 発売カレンダー：月ごとの発売予定。表示する月と機種は URL に入れる */
 export function ReleasesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const monthParam = searchParams.get('month')
-  const { data, isPending, isError } = useReleases(/^\d{4}-\d{2}$/.test(monthParam ?? '') ? monthParam : null)
+  const platformParam = searchParams.get('platform')
+  const platform = isReleasePlatformKey(platformParam) ? platformParam : null
+  const { data, isPending, isError } = useReleases(/^\d{4}-\d{2}$/.test(monthParam ?? '') ? monthParam : null, platform)
   const month = data?.month
-  const go = (m: string) => setSearchParams({ month: m })
+  // 月と機種のどちらを変えても、もう一方はそのまま残す
+  const go = (m: string | undefined, p: string | null) => setSearchParams({ ...(m ? { month: m } : {}), ...(p ? { platform: p } : {}) })
 
   return (
     <>
       <h1>発売カレンダー</h1>
       <p className="lead">これから発売されるゲームを、月ごと・日ごとに並べています。棒を押すと、その月の一覧に移ります。</p>
+      <div className="segmented platform-switch" role="group" aria-label="機種">
+        {RELEASE_PLATFORMS.map((p) => (
+          <button key={p.label} type="button" aria-pressed={p.key === platform} onClick={() => go(month, p.key)}>
+            {p.label}
+          </button>
+        ))}
+      </div>
       {isPending && <p className="status">読み込み中…</p>}
       {isError && <p role="alert">発売予定を取得できませんでした。</p>}
       {data && month && (
@@ -42,7 +53,7 @@ export function ReleasesPage() {
                     radius={[4, 4, 0, 0]}
                     isAnimationActive={false}
                     cursor="pointer"
-                    onClick={(d) => go((d as unknown as { month: string }).month)}
+                    onClick={(d) => go((d as unknown as { month: string }).month, platform)}
                     label={{ position: 'top', fill: 'var(--text)', fontSize: 12 }}
                   >
                     {data.months.map((m) => (
@@ -60,10 +71,10 @@ export function ReleasesPage() {
                 {formatMonth(month)}の発売予定（{data.games.length}本）
               </h2>
               <div className="button-row">
-                <button type="button" className="secondary" onClick={() => go(shiftMonth(month, -1))}>
+                <button type="button" className="secondary" onClick={() => go(shiftMonth(month, -1), platform)}>
                   ← 前の月
                 </button>
-                <button type="button" className="secondary" onClick={() => go(shiftMonth(month, 1))}>
+                <button type="button" className="secondary" onClick={() => go(shiftMonth(month, 1), platform)}>
                   次の月 →
                 </button>
               </div>

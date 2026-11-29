@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\ReleaseController;
@@ -24,6 +25,7 @@ Route::get('/ranking', RankingController::class);
 Route::get('/genres', GenreController::class);
 Route::get('/ratings', RatingController::class);
 Route::get('/releases', ReleaseController::class);
+Route::get('/platforms', PlatformController::class);
 Route::get('/games/{game}', [GameController::class, 'show']);
 Route::get('/games/{game}/players', [GameController::class, 'players']);
 

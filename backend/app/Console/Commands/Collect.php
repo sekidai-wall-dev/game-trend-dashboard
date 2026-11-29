@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\FetchRun;
 use App\Services\Collector\CollectorJob;
 use App\Services\Collector\Jobs\AggregateDaily;
+use App\Services\Collector\Jobs\FetchPlatformGames;
 use App\Services\Collector\Jobs\FetchPlayers;
 use App\Services\Collector\Jobs\FetchSteamDetails;
 use App\Services\Collector\Jobs\FetchTopGames;
@@ -23,11 +24,13 @@ use Throwable;
 #[Description('Steam・RAWG からデータを取得し、1日ごとに集計する')]
 class Collect extends Command
 {
-    /** 実行する順番。人気上位 → 詳細 → 発売予定 → 人数 → 集計 → 間引き */
+    /** 実行する順番。人気上位 → 詳細 → 発売予定 → 機種別 → 人数 → 集計 → 間引き */
     private const JOBS = [
         FetchTopGames::class,
         FetchSteamDetails::class,
         FetchUpcoming::class,
+        // 発売予定より後に動かす（発売予定で先に見つかった Steam のゲームは、今までどおり人数を集める対象にするため）
+        FetchPlatformGames::class,
         FetchPlayers::class,
         AggregateDaily::class,
         PruneSnapshots::class,

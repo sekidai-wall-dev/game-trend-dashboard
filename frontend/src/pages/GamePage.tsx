@@ -59,13 +59,20 @@ export function GamePage() {
 
       <GameFacts game={game} />
 
-      {game.coming_soon ? (
-        <p className="status">発売前のため、遊んでいる人数はまだありません。</p>
-      ) : (
-        <PlayersChart id={game.id} />
-      )}
+      {playersNote(game) ? <p className="status">{playersNote(game)}</p> : <PlayersChart id={game.id} />}
     </>
   )
+}
+
+/** 人数の推移を出せない理由。出せるなら null */
+function playersNote(game: GameDetail): string | null {
+  if (game.coming_soon) return '発売前のため、遊んでいる人数はまだありません。'
+  if (!game.on_steam) return 'Steam では売っていないため、遊んでいる人数はありません（PlayStation・Switch・Xbox は人数を公開していません）。'
+  // 集めるのをやめたゲームでも、前に集めた人数があればグラフを出す
+  if (!game.tracked && game.players === null && game.peak_30d === null) {
+    return 'Steam の人気上位に入っていないため、遊んでいる人数は集めていません。'
+  }
+  return null
 }
 
 /** ウォッチリストへの登録・解除。ログインしていなければ、ログインへの案内を出す */

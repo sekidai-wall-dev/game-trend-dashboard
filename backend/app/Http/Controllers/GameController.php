@@ -45,6 +45,9 @@ class GameController extends Controller
             'image_url' => $game->image_url,
             'store_url' => $game->steam_appid ? "https://store.steampowered.com/app/{$game->steam_appid}/" : null,
             'rawg_url' => $game->rawg_slug ? "https://rawg.io/games/{$game->rawg_slug}" : null,
+            // 人数があるのは Steam で売っていて、人数を集めているゲームだけ（画面で「人数がない理由」を出し分ける）
+            'on_steam' => $game->steam_appid !== null,
+            'tracked' => $game->steam_appid !== null && $game->tracked,
             'release_date' => $game->release_date?->toDateString(),
             'coming_soon' => $game->coming_soon,
             'is_free' => $game->is_free,

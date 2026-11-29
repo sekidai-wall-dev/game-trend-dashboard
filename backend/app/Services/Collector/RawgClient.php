@@ -19,14 +19,36 @@ class RawgClient
      *
      * @throws RequestException
      */
-    public function releasesBetween(string $from, string $to, int $page): array
+    public function releasesBetween(string $from, string $to, int $page, ?int $platformId = null): array
     {
-        $body = $this->request()
-            ->get('/games', ['dates' => "{$from},{$to}", 'ordering' => '-added', 'page_size' => 40, 'page' => $page])
-            ->throw()
-            ->json();
+        $query = ['dates' => "{$from},{$to}", 'ordering' => '-added', 'page_size' => 40, 'page' => $page];
+        if ($platformId !== null) {
+            $query['platforms'] = $platformId;
+        }
+        $body = $this->request()->get('/games', $query)->throw()->json();
 
         return ['results' => $body['results'] ?? [], 'has_next' => ! empty($body['next'])];
+    }
+
+    /**
+     * 機種ごとの、評価（Metacritic）の高い順。期間内に発売されたゲームで、評価のあるものだけ
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws RequestException
+     */
+    public function topRated(int $platformId, string $from, string $to, int $count): array
+    {
+        return $this->request()
+            ->get('/games', [
+                'platforms' => $platformId,
+                'dates' => "{$from},{$to}",
+                'metacritic' => '1,100',
+                'ordering' => '-metacritic',
+                'page_size' => $count,
+            ])
+            ->throw()
+            ->json('results', []);
     }
 
     /**
