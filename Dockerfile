@@ -36,7 +36,9 @@ ENV APP_ENV=production \
 # キャッシュはコンテナの中のファイル、ログイン情報は暗号化したクッキーに置き、DB の接続は使い回す
 ENV CACHE_STORE=file \
     SESSION_DRIVER=cookie \
-    DB_PERSISTENT=true
+    DB_PERSISTENT=true \
+    DB_EMULATE_PREPARES=true \
+    DB_SEARCH_PATH=
 
 COPY --from=vendor /app /app
 # ビルドした SPA：JS・CSS などは public/ から配信し、index.html は Laravel から返す（5-2）

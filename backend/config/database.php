@@ -95,12 +95,15 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            'search_path' => 'public',
+            // 空にすると、接続のたびの「set search_path」を送らない（既定でも public を使う）。本番では空にする
+            'search_path' => env('DB_SEARCH_PATH', 'public') ?: null,
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-            // 本番（Railway）では DB の接続を使い回す。DB（Supabase、東京）が離れていて、つなぐたびに約1秒かかるため。
-            // 同時につなぐ数は、Web サーバーのスレッド数（docker/Caddyfile の num_threads）までになる
+            // 本番（Railway）は DB（Supabase、東京）から離れていて、DB との1往復が約0.1秒かかるため、往復を減らす（docs/deploy.md）
             'options' => [
+                // 接続を使い回す（つなぐたびに約1秒かかるため）。同時接続は Web サーバーのスレッド数（docker/Caddyfile）まで
                 PDO::ATTR_PERSISTENT => (bool) env('DB_PERSISTENT', false),
+                // SQL の「準備」と「実行」を分けず、1往復で送る（値の埋め込みは PDO がエスケープして行う）
+                PDO::ATTR_EMULATE_PREPARES => (bool) env('DB_EMULATE_PREPARES', false),
             ],
         ],
 
