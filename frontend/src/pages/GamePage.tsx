@@ -173,7 +173,7 @@ function PlayersChart({ id }: { id: number }) {
           aria-label={`遊んでいる人数の推移のグラフ。${describeSeries(data.points, data.granularity)}${sales.length > 0 ? `。セールの期間が${sales.length}回あります` : ''}`}
         >
           <ResponsiveContainer width="100%" height={320}>
-            <ComposedChart data={data.points} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
+            <ComposedChart data={data.points} margin={{ top: 8, right: 32, bottom: 8, left: 8 }}>
               <CartesianGrid stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="t"

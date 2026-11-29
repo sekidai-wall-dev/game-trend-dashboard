@@ -146,7 +146,7 @@ function GenresBody({ data }: { data: GenreReport }) {
               .join('、')}`}
           >
             <ResponsiveContainer width="100%" height={320}>
-              <LineChart data={trend} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
+              <LineChart data={trend} margin={{ top: 8, right: 32, bottom: 8, left: 8 }}>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="date" ticks={axis.ticks} interval={0} tickFormatter={axis.format} tick={{ fill: 'var(--text)', fontSize: 12 }} />
                 <YAxis

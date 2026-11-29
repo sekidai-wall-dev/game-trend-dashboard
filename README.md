@@ -69,7 +69,7 @@ Supabase（PostgreSQL） ◀── Railway（Laravel の API ＋ React の画面
 | フロントエンド | React 19、TypeScript、Vite、React Router、TanStack Query、Recharts |
 | サーバー | PHP 8.5、Laravel 13、Sanctum（クッキーでのログイン）、FrankenPHP |
 | DB | PostgreSQL 17（本番は Supabase） |
-| テスト・確認 | PHPUnit（67件）、Vitest（52件）、axe-core、oxlint、Pint、GitHub Actions の CI |
+| テスト・確認 | PHPUnit（67件）、Vitest（57件）、axe-core、oxlint、Pint、GitHub Actions の CI |
 | 本番 | Railway（Docker）、GitHub Actions、cron-job.org |
 
 ## 募集要件との対応
