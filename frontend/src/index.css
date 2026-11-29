@@ -920,6 +920,11 @@ h2[tabindex="-1"]:focus {
   box-shadow: var(--card-shadow);
 }
 
+/* ページに並ぶ枠どうしの間をあける（ホームの2列の枠は、grid の gap であけている） */
+.app-main > .panel + .panel {
+  margin-top: 24px;
+}
+
 .panel h2 {
   margin: 0;
   font-size: 1.2rem;
