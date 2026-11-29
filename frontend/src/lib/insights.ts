@@ -183,5 +183,23 @@ export function groupByDate<T extends { release_date: string | null }>(games: T[
 /* ---------- 色 ---------- */
 
 /** ジャンルの色分け（上位5つ）。それ以外は灰色にまとめる。色の値は index.css の --cat-* */
+/**
+ * ジャンルの推移を、最初の日を基準にした増減率（%、小数1桁）にする。
+ * 最初の日に値がないジャンルは、値が出てきた最初の日を基準にする
+ */
+export function trendChange(trend: { date: string; values: Record<string, number> }[], keys: string[]): ({ date: string } & Record<string, number | string>)[] {
+  const base: Record<string, number> = {}
+  return trend.map((d) => {
+    const row: { date: string } & Record<string, number | string> = { date: d.date }
+    for (const key of keys) {
+      const v = d.values[key]
+      if (v === undefined) continue
+      base[key] ??= v
+      if (base[key] > 0) row[key] = Math.round((v / base[key] - 1) * 1000) / 10
+    }
+    return row
+  })
+}
+
 export const CATEGORY_COLORS = ['var(--cat-1)', 'var(--cat-2)', 'var(--cat-3)', 'var(--cat-4)', 'var(--cat-5)']
 export const OTHER_COLOR = 'var(--cat-other)'

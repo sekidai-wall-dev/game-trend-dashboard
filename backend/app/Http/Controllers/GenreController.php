@@ -18,6 +18,9 @@ class GenreController extends Controller
 
     private const TREND_DAYS = 30;
 
+    /** 推移に使う日の条件：1日24回のうち、この回数以上取れた日 */
+    private const MIN_SAMPLES = 20;
+
     public function __invoke(PlayerStats $stats): JsonResponse
     {
         $data = $stats->remember('genres', function (?CarbonImmutable $latest) {
@@ -98,14 +101,23 @@ class GenreController extends Controller
      */
     private function trend(): array
     {
-        $since = now()->timezone('Asia/Tokyo')->subDays(self::TREND_DAYS - 1)->toDateString();
+        $today = now()->timezone('Asia/Tokyo')->toImmutable();
+        $since = $today->subDays(self::TREND_DAYS)->toDateString();
+        // 1日の途中までしか取れていない日（今日、集め始めた日、取得が抜けた日）は、最大の人数が低く出て
+        // 「急に増えた・減った」ように見えるため除く。1日24回のうち、どれかのゲームで MIN_SAMPLES 回以上取れた日だけを使う
+        $fullDays = DB::table('daily_stats')
+            ->where('date', '>=', $since)
+            ->where('date', '<', $today->toDateString())
+            ->groupBy('date')
+            ->havingRaw('max(samples) >= ?', [self::MIN_SAMPLES])
+            ->select('date');
 
         return DB::table('daily_stats as d')
             ->join('game_genre as gg', 'gg.game_id', '=', 'd.game_id')
             ->join('genres as ge', 'ge.id', '=', 'gg.genre_id')
             ->join('games as g', 'g.id', '=', 'd.game_id')
             ->whereNull('g.excluded_at')
-            ->where('d.date', '>=', $since)
+            ->whereIn('d.date', $fullDays)
             ->whereNotNull('d.peak_players')
             ->whereNotIn('ge.key', self::NOT_GENRES)
             ->groupBy('d.date', 'ge.key')

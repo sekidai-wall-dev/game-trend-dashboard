@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../lib/api'
 import { useLogin, useMe } from '../lib/auth'
 import { useDocumentTitle } from '../lib/pageTitle'
@@ -70,6 +70,10 @@ export function LoginPage() {
           {login.isPending ? 'ログイン中…' : 'ログイン'}
         </button>
       </form>
+      {/* 閲覧はログインなしでできるため、元のページ（なければホーム）へ戻れるようにする */}
+      <p className="login-back">
+        <Link to={from}>← ログインせずに見る</Link>
+      </p>
     </main>
   )
 }

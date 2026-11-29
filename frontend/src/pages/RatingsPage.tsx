@@ -116,7 +116,11 @@ function RatingScatter({ games, y }: { games: RatedGame[]; y: YKey }) {
                 fillOpacity={0.8}
                 isAnimationActive={false}
                 cursor="pointer"
-                onClick={(p) => navigate(`/games/${(p as unknown as RatedGame).id}`)}
+                onClick={(point) => {
+                  // Recharts は、押された点の元のデータを payload に入れて渡す
+                  const game = (point as { payload?: RatedGame }).payload
+                  if (game) navigate(`/games/${game.id}`)
+                }}
               />
             ))}
           </ScatterChart>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMonth, groupByDate, hiddenGems, logTicks, median, shiftMonth, type RatedGame } from './insights'
+import { formatMonth, groupByDate, hiddenGems, logTicks, median, shiftMonth, trendChange, type RatedGame } from './insights'
 
 const game = (id: number, players: number, metacritic: number | null): RatedGame => ({
   id,
@@ -52,6 +52,22 @@ describe('発売カレンダー', () => {
     expect(groupByDate(games).map((d) => [d.date, d.games.map((g) => g.id)])).toEqual([
       ['2026-12-01', [1, 2]],
       ['2026-12-05', [3]],
+    ])
+  })
+})
+
+describe('ジャンルの推移の増減率', () => {
+  it('最初の日を基準に、何%増えたか・減ったかにする', () => {
+    const trend: { date: string; values: Record<string, number> }[] = [
+      { date: '2026-11-26', values: { action: 200, rpg: 50 } },
+      { date: '2026-11-27', values: { action: 210, rpg: 40, mmo: 100 } },
+      { date: '2026-11-28', values: { action: 190, mmo: 150 } },
+    ]
+    expect(trendChange(trend, ['action', 'rpg', 'mmo'])).toEqual([
+      { date: '2026-11-26', action: 0, rpg: 0 },
+      // mmo は値が出てきた日を基準にする
+      { date: '2026-11-27', action: 5, rpg: -20, mmo: 0 },
+      { date: '2026-11-28', action: -5, mmo: 50 },
     ])
   })
 })

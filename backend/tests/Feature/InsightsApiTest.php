@@ -95,16 +95,21 @@ class InsightsApiTest extends TestCase
             ->assertJsonPath('genres.1.key', 'action');
     }
 
-    public function test_ジャンルの推移は日ごとに、ジャンルの人数を足して返す(): void
+    public function test_ジャンルの推移は日ごとに、ジャンルの人数を足して返す。途中までしか取れていない日は除く(): void
     {
         $a = $this->game('A', 1, genres: ['rpg']);
         $b = $this->game('B', 1, genres: ['rpg', 'action']);
         DB::table('daily_stats')->insert([
-            ['game_id' => $a->id, 'date' => '2026-11-20', 'peak_players' => 100, 'avg_players' => 1],
-            ['game_id' => $b->id, 'date' => '2026-11-20', 'peak_players' => 50, 'avg_players' => 1],
+            ['game_id' => $a->id, 'date' => '2026-11-20', 'peak_players' => 100, 'avg_players' => 1, 'samples' => 24],
+            ['game_id' => $b->id, 'date' => '2026-11-20', 'peak_players' => 50, 'avg_players' => 1, 'samples' => 24],
+            // 取得が抜けて、5回しか取れなかった日
+            ['game_id' => $a->id, 'date' => '2026-11-21', 'peak_players' => 10, 'avg_players' => 1, 'samples' => 5],
+            // 今日（日本時間 11/24 17:30）は、まだ途中
+            ['game_id' => $a->id, 'date' => '2026-11-24', 'peak_players' => 10, 'avg_players' => 1, 'samples' => 24],
         ]);
 
         $this->getJson('/api/genres')->assertOk()
+            ->assertJsonCount(1, 'trend')
             ->assertJsonPath('trend.0.date', '2026-11-20')
             ->assertJsonPath('trend.0.values', ['action' => 50, 'rpg' => 150]);
     }

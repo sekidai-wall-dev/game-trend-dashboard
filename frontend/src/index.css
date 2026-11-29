@@ -211,6 +211,7 @@ html {
   display: flex;
   align-items: center;
   gap: 12px;
+  font-family: var(--font-dot);
 }
 
 .app-main {
@@ -674,9 +675,28 @@ button.link {
 
 /* ログイン画面 */
 .login {
-  max-width: 360px;
+  max-width: 400px;
   margin: 10vh auto 0;
-  padding: 0 16px;
+  padding: 8px 28px 20px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+@media (max-width: 460px) {
+  .login {
+    margin: 6vh 16px 0;
+  }
+}
+
+.login h1 {
+  font-size: 1.6rem;
+  white-space: nowrap;
+}
+
+.login-back {
+  margin-top: 24px;
+  font-family: var(--font-dot);
 }
 
 .login-form {

@@ -1,10 +1,18 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ChangeBadge } from '../components/GameParts'
 import { formatCompact, formatNumber, formatPointLabel } from '../lib/dashboard'
-import { CATEGORY_COLORS, useGenres, type GenreReport } from '../lib/insights'
+import { CATEGORY_COLORS, trendChange, useGenres, type GenreReport } from '../lib/insights'
 
 const TREND_GENRES = 5
+
+/** 推移の見せ方。人数はアクションが大きく、ほかのジャンルの動きが見えにくいため、初期は増減率にする */
+const TREND_MODES = [
+  { key: 'change', label: '増減率' },
+  { key: 'players', label: '人数' },
+] as const
+type TrendMode = (typeof TREND_MODES)[number]['key']
 
 /** ジャンルの比較：どのジャンルがどれだけ遊ばれ、評価・価格はどうか */
 export function GenresPage() {
@@ -24,7 +32,10 @@ export function GenresPage() {
 
 function GenresBody({ data }: { data: GenreReport }) {
   const top = data.genres.slice(0, TREND_GENRES)
-  const trend = data.trend.map((d) => ({ date: d.date, ...d.values }))
+  const [mode, setMode] = useState<TrendMode>('change')
+  const keys = top.map((g) => g.key)
+  const trend = mode === 'change' ? trendChange(data.trend, keys) : data.trend.map((d) => ({ date: d.date, ...d.values }))
+  const formatValue = (v: number) => (mode === 'change' ? `${v > 0 ? '+' : ''}${v}%` : formatCompact(v))
 
   return (
     <>
@@ -101,8 +112,22 @@ function GenresBody({ data }: { data: GenreReport }) {
       </section>
 
       <section className="panel" aria-labelledby="genre-trend-title">
-        <h2 id="genre-trend-title">人数の多い{top.length}ジャンルの推移（30日）</h2>
-        <p className="sub">各ゲームのその日の最大人数を、ジャンルごとに足したもの（日本時間）</p>
+        <div className="panel-head">
+          <h2 id="genre-trend-title">人数の多い{top.length}ジャンルの推移（30日）</h2>
+          <div className="segmented" role="group" aria-label="推移の見せ方">
+            {TREND_MODES.map((m) => (
+              <button key={m.key} type="button" aria-pressed={mode === m.key} onClick={() => setMode(m.key)}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="sub">
+          {mode === 'change'
+            ? '最初の日と比べて、何%増えたか・減ったか。人数の少ないジャンルの動きも同じ目盛りで比べられます'
+            : '各ゲームのその日の最大人数を、ジャンルごとに足したもの'}
+          （日本時間。1日の途中までしか取れていない日は除いています）
+        </p>
         {trend.length < 2 ? (
           <p className="status">2日分以上のデータがたまると表示されます。</p>
         ) : (
@@ -113,7 +138,9 @@ function GenresBody({ data }: { data: GenreReport }) {
               .map((g) => {
                 const first = trend[0][g.key as keyof (typeof trend)[number]]
                 const last = trend[trend.length - 1][g.key as keyof (typeof trend)[number]]
-                return `${g.name}は ${formatCompact(Number(first ?? 0))}人から ${formatCompact(Number(last ?? 0))}人`
+                return mode === 'change'
+                  ? `${g.name}は ${formatValue(Number(last ?? 0))}`
+                  : `${g.name}は ${formatCompact(Number(first ?? 0))}人から ${formatCompact(Number(last ?? 0))}人`
               })
               .join('、')}`}
           >
@@ -121,10 +148,19 @@ function GenresBody({ data }: { data: GenreReport }) {
               <LineChart data={trend} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="date" tickFormatter={(t: string) => formatPointLabel(t, 'day')} tick={{ fill: 'var(--text)', fontSize: 12 }} minTickGap={24} />
-                <YAxis tickFormatter={(v: number) => formatCompact(v)} tick={{ fill: 'var(--text)', fontSize: 12 }} width={56} />
+                <YAxis
+                  tickFormatter={formatValue}
+                  tick={{ fill: 'var(--text)', fontSize: 12 }}
+                  width={56}
+                  domain={mode === 'change' ? ['auto', 'auto'] : [0, 'auto']}
+                />
+                {mode === 'change' && <ReferenceLine y={0} stroke="var(--line)" />}
                 <Tooltip
                   labelFormatter={(t) => formatPointLabel(String(t), 'day')}
-                  formatter={(v, name) => [`${formatNumber(Number(v))}人`, top.find((g) => g.key === name)?.name ?? String(name)]}
+                  formatter={(v, name) => [
+                    mode === 'change' ? formatValue(Number(v)) : `${formatNumber(Number(v))}人`,
+                    top.find((g) => g.key === name)?.name ?? String(name),
+                  ]}
                   contentStyle={{ background: 'var(--bg)', border: '1px solid var(--border)' }}
                   itemSorter={(item) => -Number(item.value)}
                 />
