@@ -3,10 +3,11 @@
 **Steam で今遊ばれているゲームの人数を毎時集めて、人気の動き・ジャンル・評価・発売予定をグラフで見られるようにした社内向けダッシュボードです。**
 企画や営業の担当者が「今どのゲームが伸びているか」「どのジャンルが遊ばれているか」「評価は高いのに遊ばれていないゲームはどれか」を、ひと目で確かめられることを目的にしています。
 
+**公開デモ：https://game-trend-dashboard-production.up.railway.app** （閲覧はログインなしでできます）
+
 ![ホーム：今遊んでいる人数の合計、人気ランキングと7日間の小さなグラフ、急上昇、近日発売](docs/images/home.png)
 
-- 公開デモ：準備中（Railway に公開したら、ここに URL を載せます）
-- 閲覧はログインなしでできます。ログインすると、ウォッチリストと管理画面が使えます
+ログインすると、ウォッチリストと管理画面も使えます。
 
 | デモ用のアカウント | パスワード | できること |
 | --- | --- | --- |
@@ -15,9 +16,7 @@
 
 公開デモでは誰でも admin としてログインできるため、ゲームを集計から外す・ユーザーを追加するなどの変更は、サーバー側で止めています（いたずらで本番のデータ集めが止まらないように）。
 
-- データ提供：[Steam](https://store.steampowered.com/)、[RAWG](https://rawg.io/)。ゲームの名称・画像の権利は各権利者に帰属します
-
-※ キャプチャは手元の開発環境の画面です。最新の人数は Steam から取得した実際の値ですが、過去の推移は開発用に作った仮のデータ（`app:seed-history`）です。
+データ提供：[Steam](https://store.steampowered.com/)、[RAWG](https://rawg.io/)。ゲームの名称・画像の権利は各権利者に帰属します。キャプチャは公開デモの画面（2026-11-29）で、2026-11-24 から実際に集めたデータです。
 
 ## 画面
 
@@ -70,7 +69,7 @@ Supabase（PostgreSQL） ◀── Railway（Laravel の API ＋ React の画面
 | フロントエンド | React 19、TypeScript、Vite、React Router、TanStack Query、Recharts |
 | サーバー | PHP 8.5、Laravel 13、Sanctum（クッキーでのログイン）、FrankenPHP |
 | DB | PostgreSQL 17（本番は Supabase） |
-| テスト・確認 | PHPUnit（66件）、Vitest（52件）、axe-core、oxlint、Pint、GitHub Actions の CI |
+| テスト・確認 | PHPUnit（67件）、Vitest（52件）、axe-core、oxlint、Pint、GitHub Actions の CI |
 | 本番 | Railway（Docker）、GitHub Actions、cron-job.org |
 
 ## 募集要件との対応
