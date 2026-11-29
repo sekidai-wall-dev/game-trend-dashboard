@@ -34,14 +34,20 @@
 
 <table>
 <tr>
-<td><img src="docs/images/game.png" alt="ゲームの詳細：人数・30日の最高・価格・評価・レビュー数と、7日間の人数の推移のグラフ"></td>
-<td><img src="docs/images/genres.png" alt="ジャンルの比較：ジャンル別の人数の横棒グラフ、ジャンルごとの数字の表、上位5ジャンルの30日間の推移"></td>
-<td><img src="docs/images/ratings.png" alt="評価と人気：今の人数と Metacritic の点数の散布図と、評価が高いのに遊ばれていないゲームの一覧"></td>
+<td width="50%"><img src="docs/images/game.png" alt="ゲームの詳細：人数・30日の最高・価格・評価・レビュー数と、7日間の人数の推移のグラフ"></td>
+<td width="50%"><img src="docs/images/genres.png" alt="ジャンルの比較：ジャンル別の人数の横棒グラフ、ジャンルごとの数字の表、上位5ジャンルの30日間の推移"></td>
 </tr>
 <tr>
 <td align="center">ゲームの詳細</td>
 <td align="center">ジャンルの比較</td>
+</tr>
+<tr>
+<td><img src="docs/images/ratings.png" alt="評価と人気：今の人数と Metacritic の点数の散布図と、評価が高いのに遊ばれていないゲームの一覧"></td>
+<td><img src="docs/images/platforms.png" alt="機種別の高評価ゲーム：Switch の評価ランキング。マリオ オデッセイ、ゼルダ2作などが並び、Steam でも売っているかを右に表示"></td>
+</tr>
+<tr>
 <td align="center">評価と人気</td>
+<td align="center">機種別の高評価ゲーム（Switch）</td>
 </tr>
 </table>
 
