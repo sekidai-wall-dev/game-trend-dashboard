@@ -97,6 +97,11 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // 本番（Railway）では DB の接続を使い回す。DB（Supabase、東京）が離れていて、つなぐたびに約1秒かかるため。
+            // 同時につなぐ数は、Web サーバーのスレッド数（docker/Caddyfile の num_threads）までになる
+            'options' => [
+                PDO::ATTR_PERSISTENT => (bool) env('DB_PERSISTENT', false),
+            ],
         ],
 
         'sqlsrv' => [

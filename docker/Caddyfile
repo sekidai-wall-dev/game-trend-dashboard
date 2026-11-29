@@ -2,7 +2,11 @@
 	# HTTPS は Railway の前段で終端されるため、コンテナ内では HTTP だけを扱う
 	auto_https off
 	admin off
-	frankenphp
+	frankenphp {
+		# 同時に動く PHP のスレッドの数。スレッドごとに DB の接続を1本持ち続けるため、
+		# Supabase の無料枠の同時接続の上限に収まるように抑える（毎時の取得の分を残す）
+		num_threads 4
+	}
 }
 
 # Railway は待ち受けポートを PORT 環境変数で渡す（ローカルでは 8080）

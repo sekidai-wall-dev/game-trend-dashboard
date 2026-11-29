@@ -32,6 +32,12 @@ ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr
 
+# DB（Supabase）が離れているため、1回の表示で DB に問い合わせる回数を減らす（docs/deploy.md）。
+# キャッシュはコンテナの中のファイル、ログイン情報は暗号化したクッキーに置き、DB の接続は使い回す
+ENV CACHE_STORE=file \
+    SESSION_DRIVER=cookie \
+    DB_PERSISTENT=true
+
 COPY --from=vendor /app /app
 # ビルドした SPA：JS・CSS などは public/ から配信し、index.html は Laravel から返す（5-2）
 COPY --from=frontend /app/frontend/dist/ /app/public/
