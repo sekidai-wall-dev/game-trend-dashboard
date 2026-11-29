@@ -74,6 +74,19 @@ class CollectorTest extends TestCase
         $this->assertNotNull($b);
     }
 
+    public function test_steam_が0人と返したときは、取れなかったとして残さない(): void
+    {
+        // 2026-11-28 21時（日本時間）に、人気上位のゲームで Steam が誤って0人を返したことがある
+        $game = Game::create(['steam_appid' => 1, 'name' => 'A']);
+        Http::fake(['*' => Http::response(['response' => ['player_count' => 0, 'result' => 1]])]);
+
+        $this->collect('players');
+
+        $this->assertSame(0, DB::table('player_snapshots')->where('game_id', $game->id)->count());
+        $run = FetchRun::latest('id')->first();
+        $this->assertSame([1, 0, 1], [$run->total, $run->succeeded, $run->failed]);
+    }
+
     public function test_1日ごとの集計は日本時間の日付で、最大と平均と回数を出す(): void
     {
         $game = Game::create(['steam_appid' => 1, 'name' => 'A']);

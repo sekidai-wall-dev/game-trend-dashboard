@@ -31,7 +31,7 @@ class SteamClient
     }
 
     /**
-     * 今遊んでいる人数。何本かずつ同時に問い合わせる。取れなかったゲームは null
+     * 今遊んでいる人数。何本かずつ同時に問い合わせる。取れなかったゲーム（0人と返ったものを含む）は null
      *
      * @param  list<int>  $appids
      * @return array<int, int|null> appid => 人数
@@ -51,7 +51,10 @@ class SteamClient
                 $response = $responses[(string) $appid] ?? null;
                 // 接続できなかったときは Response ではなく例外のオブジェクトが入る
                 $ok = $response instanceof Response && $response->successful() && $response->json('response.result') === 1;
-                $result[$appid] = $ok ? (int) $response->json('response.player_count') : null;
+                $players = $ok ? (int) $response->json('response.player_count') : 0;
+                // Steam はまれに、人気上位のゲームでも誤って0人を返す（2026-11-28 に発生）。
+                // 追跡するのは人気上位のゲームで、本当に0人になることはまずないため、取れなかったものとして扱う
+                $result[$appid] = $players > 0 ? $players : null;
             }
         }
 
