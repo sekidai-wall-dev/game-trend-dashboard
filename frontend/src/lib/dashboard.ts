@@ -184,7 +184,14 @@ export function axisTicks(times: string[], range: RangeKey): { ticks: string[]; 
     if (range === '30d') return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 1
     return d === 1 || d === 16
   })
-  return { ticks, format: (t) => formatPointLabel(t, 'day') }
+  return { ticks: ticks.length >= 2 ? ticks : fewPointTicks(times), format: (t) => formatPointLabel(t, 'day') }
+}
+
+/** データがまだ数日分しかなく、決まった位置の目盛りが2つ未満のとき：点が少なければ全部、多ければ等間隔に6つほど */
+function fewPointTicks(times: string[]): string[] {
+  if (times.length <= 8) return times
+  const step = Math.ceil(times.length / 6)
+  return times.filter((_, i) => i % step === 0)
 }
 
 /** 発売日を「12/1（火）」の形にする */

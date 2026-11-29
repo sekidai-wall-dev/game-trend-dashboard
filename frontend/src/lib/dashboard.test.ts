@@ -85,4 +85,9 @@ describe('グラフの横軸の目盛り', () => {
     expect(axisTicks(days, '30d').ticks).toEqual(['2026-11-16', '2026-11-23', '2026-11-30'])
     expect(axisTicks(days, '90d').ticks).toEqual(['2026-11-16', '2026-12-01'])
   })
+
+  it('決まった位置の目盛りが2つ未満のときは、点ごとに付ける（データが数日分しかないとき）', () => {
+    const days = ['2026-11-26', '2026-11-27', '2026-11-28']
+    expect(axisTicks(days, '30d').ticks).toEqual(days)
+  })
 })
