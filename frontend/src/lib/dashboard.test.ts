@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeDirection, describeSeries, formatChange, formatCompact, formatPointLabel, formatPrice, formatReleaseDate, saleRanges } from './dashboard'
+import { axisTicks, changeDirection, describeSeries, formatChange, formatCompact, formatPointLabel, formatPrice, formatReleaseDate, saleRanges } from './dashboard'
 
 describe('数の表示', () => {
   it('1万以上は「万」で短くする', () => {
@@ -59,5 +59,30 @@ describe('describeSeries', () => {
     ]
     expect(describeSeries(points, 'day')).toBe('最大 1,200人（11/23）、最小 800人（11/22）、最新 1,000人')
     expect(describeSeries([], 'day')).toBe('データはまだありません')
+  })
+})
+
+describe('グラフの横軸の目盛り', () => {
+  // 日本時間 11/28 22時 から 11/29 4時 まで（UTC では 13時から19時）。15時台は取得が抜けている
+  const hours = ['2026-11-28T13:00:00+00:00', '2026-11-28T14:00:00+00:00', '2026-11-28T16:00:00+00:00', '2026-11-28T17:00:00+00:00', '2026-11-28T18:00:00+00:00', '2026-11-28T19:00:00+00:00']
+
+  it('24時間は3時間ごと。0時は日付を出し、抜けた時刻には付けない', () => {
+    const { ticks, format } = axisTicks(hours, '24h')
+    // 日本時間 0時（UTC 15時）は抜けているので、3時（UTC 18時）だけ
+    expect(ticks).toEqual(['2026-11-28T18:00:00+00:00'])
+    expect(format('2026-11-28T18:00:00+00:00')).toBe('3時')
+    expect(format('2026-11-28T15:00:00+00:00')).toBe('11/29')
+  })
+
+  it('7日は毎日0時', () => {
+    const { ticks, format } = axisTicks([...hours, '2026-11-29T15:00:00+00:00'], '7d')
+    expect(ticks).toEqual(['2026-11-29T15:00:00+00:00'])
+    expect(format(ticks[0])).toBe('11/30')
+  })
+
+  it('30日は毎週月曜日、90日は毎月1日と16日', () => {
+    const days = ['2026-11-15', '2026-11-16', '2026-11-22', '2026-11-23', '2026-11-30', '2026-12-01']
+    expect(axisTicks(days, '30d').ticks).toEqual(['2026-11-16', '2026-11-23', '2026-11-30'])
+    expect(axisTicks(days, '90d').ticks).toEqual(['2026-11-16', '2026-12-01'])
   })
 })

@@ -149,6 +149,44 @@ export function formatPointLabel(t: string, granularity: 'hour' | 'day'): string
   return `${Number(m)}/${Number(d)}`
 }
 
+const HOUR_MS = 60 * 60 * 1000
+
+/** 毎時の日時（UTC の ISO 8601）を、日本時間の「月・日・時」にする */
+function jstParts(iso: string): { month: number; day: number; hour: number } {
+  const d = new Date(new Date(iso).getTime() + 9 * HOUR_MS)
+  return { month: d.getUTCMonth() + 1, day: d.getUTCDate(), hour: d.getUTCHours() }
+}
+
+/**
+ * グラフの横軸の目盛り。グラフに任せると、重ならないように間引いて「0時、8時、16時、1時…」のように
+ * ばらばらな時刻になるため、期間ごとにそろった位置を選ぶ。
+ * - 24時間：3時間ごと（0時は日付も出す）
+ * - 7日：毎日 0時
+ * - 30日：毎週月曜日
+ * - 90日：毎月 1日と 16日
+ * 目盛りは実際にある点からだけ選ぶ（取得が抜けた時刻には付けない）
+ */
+export function axisTicks(times: string[], range: RangeKey): { ticks: string[]; format: (t: string) => string } {
+  if (range === '24h' || range === '7d') {
+    const ticks = times.filter((t) => {
+      const { hour } = jstParts(t)
+      return range === '24h' ? hour % 3 === 0 : hour === 0
+    })
+    const format = (t: string) => {
+      const { month, day, hour } = jstParts(t)
+      if (range === '7d') return `${month}/${day}`
+      return hour === 0 ? `${month}/${day}` : `${hour}時`
+    }
+    return { ticks, format }
+  }
+  const ticks = times.filter((t) => {
+    const [y, m, d] = t.split('-').map(Number)
+    if (range === '30d') return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 1
+    return d === 1 || d === 16
+  })
+  return { ticks, format: (t) => formatPointLabel(t, 'day') }
+}
+
 /** 発売日を「12/1（火）」の形にする */
 export function formatReleaseDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number)

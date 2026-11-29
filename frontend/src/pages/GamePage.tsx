@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ChangeBadge, GameThumb, GenreChips } from '../components/GameParts'
 import {
+  axisTicks,
   formatCompact,
   formatNumber,
   formatPointLabel,
@@ -144,6 +145,7 @@ function PlayersChart({ id }: { id: number }) {
   const [range, setRange] = useState<RangeKey>('7d')
   const { data, isError } = useGamePlayers(id, range)
   const sales = data?.granularity === 'day' ? saleRanges(data.points) : []
+  const axis = data ? axisTicks(data.points.map((p) => p.t), data.range) : null
 
   return (
     <section className="panel" aria-labelledby="chart-title">
@@ -175,9 +177,10 @@ function PlayersChart({ id }: { id: number }) {
               <CartesianGrid stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="t"
-                tickFormatter={(t: string) => formatPointLabel(t, data.granularity)}
+                ticks={axis?.ticks}
+                interval={0}
+                tickFormatter={axis?.format}
                 tick={{ fill: 'var(--text)', fontSize: 12 }}
-                minTickGap={24}
               />
               <YAxis tickFormatter={(v: number) => formatCompact(v)} tick={{ fill: 'var(--text)', fontSize: 12 }} width={56} />
               {sales.map((s) => (

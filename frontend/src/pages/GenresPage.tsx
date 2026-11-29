@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ChangeBadge } from '../components/GameParts'
-import { formatCompact, formatNumber, formatPointLabel } from '../lib/dashboard'
+import { axisTicks, formatCompact, formatNumber, formatPointLabel } from '../lib/dashboard'
 import { CATEGORY_COLORS, trendChange, useGenres, type GenreReport } from '../lib/insights'
 
 const TREND_GENRES = 5
@@ -35,6 +35,7 @@ function GenresBody({ data }: { data: GenreReport }) {
   const [mode, setMode] = useState<TrendMode>('change')
   const keys = top.map((g) => g.key)
   const trend = mode === 'change' ? trendChange(data.trend, keys) : data.trend.map((d) => ({ date: d.date, ...d.values }))
+  const axis = axisTicks(trend.map((d) => d.date), '30d')
   const formatValue = (v: number) => (mode === 'change' ? `${v > 0 ? '+' : ''}${v}%` : formatCompact(v))
 
   return (
@@ -147,7 +148,7 @@ function GenresBody({ data }: { data: GenreReport }) {
             <ResponsiveContainer width="100%" height={320}>
               <LineChart data={trend} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="date" tickFormatter={(t: string) => formatPointLabel(t, 'day')} tick={{ fill: 'var(--text)', fontSize: 12 }} minTickGap={24} />
+                <XAxis dataKey="date" ticks={axis.ticks} interval={0} tickFormatter={axis.format} tick={{ fill: 'var(--text)', fontSize: 12 }} />
                 <YAxis
                   tickFormatter={formatValue}
                   tick={{ fill: 'var(--text)', fontSize: 12 }}
