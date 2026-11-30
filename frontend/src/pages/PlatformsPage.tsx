@@ -20,6 +20,9 @@ export function PlatformsPage() {
       <p className="lead">
         Switch・PS5・Xbox Series X|S のゲームを、評価（Metacritic）の高い順に並べています。これらの機種は遊んでいる人数を公開していないため、人数ではなく評価で比べます。
       </p>
+      <p className="sub">
+        ※ Nintendo Switch 2 は、データの取得元（RAWG）にまだ機種として登録されていないため、対象外です。登録されしだい加えます。
+      </p>
       <div className="segmented platform-switch" role="group" aria-label="機種">
         {PLATFORMS.map((p) => (
           <button key={p.key} type="button" aria-pressed={p.key === key} onClick={() => setSearchParams({ platform: p.key })}>

@@ -154,6 +154,8 @@ describe('機種別', () => {
     const rows = [...container.querySelectorAll('.platform-row')].map((r) => r.textContent)
     expect(rows[0]).toContain('Steam なし')
     expect(rows[1]).toContain('3,000人')
+    // Switch 2 が対象外であることを書いておく（RAWG に機種がないため）
+    expect(container.textContent).toContain('Nintendo Switch 2 は')
   })
 })
 
