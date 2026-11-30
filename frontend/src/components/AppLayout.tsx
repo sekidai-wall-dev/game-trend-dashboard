@@ -10,6 +10,7 @@ export function AppLayout() {
   const logout = useLogout()
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
+  const navRef = useRef<HTMLElement>(null)
   // 前に表示していたページ。最初の表示ではフォーカスを動かさない（開発時の StrictMode で effect が2回動いても同じ）
   const previousPath = useRef(pathname)
   useDocumentTitle()
@@ -25,6 +26,21 @@ export function AppLayout() {
     mainRef.current?.focus()
   }, [pathname])
 
+  // スマホの幅ではメニューが横にスクロールする1列になるため、表示中のページのメニューを見える位置へ寄せる
+  useEffect(() => {
+    const center = () => {
+      const nav = navRef.current
+      const active = nav?.querySelector<HTMLElement>('a.active')
+      if (nav && active && nav.scrollWidth > nav.clientWidth) {
+        // offsetLeft はヘッダーからの位置なので、メニューの位置を引いてメニューの中での位置にする
+        nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2
+      }
+    }
+    center()
+    // ドット文字のフォントが後から読み込まれると文字の幅が変わるため、読み込み後にもう一度合わせる
+    document.fonts?.ready.then(center)
+  }, [pathname])
+
   const handleLogout = () => {
     logout.mutate(undefined, { onSuccess: () => navigate('/login', { replace: true }) })
   }
@@ -38,7 +54,7 @@ export function AppLayout() {
       <header className="app-header">
         <Link to="/" className="app-title">ゲーム人気ダッシュボード</Link>
         {/* NavLink は表示中のページのリンクに active クラスを付ける */}
-        <nav className="app-nav" aria-label="メニュー">
+        <nav className="app-nav" aria-label="メニュー" ref={navRef}>
           <NavLink to="/" end>
             ホーム
           </NavLink>

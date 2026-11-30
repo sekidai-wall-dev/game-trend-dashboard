@@ -70,6 +70,18 @@ export function usePlatform(key: PlatformKey) {
 }
 
 /**
+ * 高い順に並んだ点数に順位を付ける。同じ点数は同じ順位にし、次は人数分とばす（97, 97, 96 → 1位, 1位, 3位）
+ */
+export function tiedRanks(sortedScores: number[]): number[] {
+  let rank = 0
+  return sortedScores.map((score, i) => {
+    // 前と点数が違うときだけ順位を進める（同じ点数なら前と同じ順位のまま）
+    if (i === 0 || score !== sortedScores[i - 1]) rank = i + 1
+    return rank
+  })
+}
+
+/**
  * ほかに出ている機種を短く並べる（選んでいる機種は除く）。
  * 例：「PlayStation 5」「Xbox Series S/X」「PC」→「PS5・Xbox・PC」
  */

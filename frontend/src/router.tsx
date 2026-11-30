@@ -1,21 +1,19 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { RequireAuth } from './components/RequireAuth'
-import { AdminCollectionPage } from './pages/AdminCollectionPage'
-import { AdminGamesPage } from './pages/AdminGamesPage'
-import { AdminUsersPage } from './pages/AdminUsersPage'
-import { AuditLogsPage } from './pages/AuditLogsPage'
-import { GamePage } from './pages/GamePage'
-import { GenresPage } from './pages/GenresPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage, RouteErrorPage } from './pages/NotFoundPage'
-import { PasswordPage } from './pages/PasswordPage'
-import { PlatformsPage } from './pages/PlatformsPage'
-import { RankingPage } from './pages/RankingPage'
-import { RatingsPage } from './pages/RatingsPage'
-import { WatchlistPage } from './pages/WatchlistPage'
-import { ReleasesPage } from './pages/ReleasesPage'
+
+/**
+ * ページを、開いたときに初めて読み込む（ページごとに別のファイルに分ける）。
+ * グラフのライブラリ（Recharts）が大きいため、最初に開かれるホームと、ログイン・見つからないページだけは
+ * 最初のファイルに入れ、ほかのページは使うときに読む
+ */
+function lazyPage<M>(load: () => Promise<M>, pick: (module: M) => ComponentType) {
+  return async () => ({ Component: pick(await load()) })
+}
 
 // handle.title：ブラウザのタブに出すページ名（lib/pageTitle.ts）
 export const router = createBrowserRouter([
@@ -24,25 +22,39 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     // 表示中のエラーは、ライブラリの英語の画面ではなく日本語の案内を出す
     errorElement: <RouteErrorPage />,
+    // 最初に開いたページのファイルを読み込んでいるあいだ
+    hydrateFallbackElement: <p className="status">読み込み中…</p>,
     children: [
       // ダッシュボードはログインなしで見られる（URL を開いた人がすぐ中身を見られるように）
       { index: true, element: <HomePage />, handle: { title: 'ホーム' } },
-      { path: 'ranking', element: <RankingPage />, handle: { title: 'ランキング' } },
-      { path: 'genres', element: <GenresPage />, handle: { title: 'ジャンルの比較' } },
-      { path: 'ratings', element: <RatingsPage />, handle: { title: '評価と人気' } },
-      { path: 'platforms', element: <PlatformsPage />, handle: { title: '機種別の高評価ゲーム' } },
-      { path: 'releases', element: <ReleasesPage />, handle: { title: '発売カレンダー' } },
-      { path: 'games/:id', element: <GamePage />, handle: { title: 'ゲームの詳細' } },
+      { path: 'ranking', lazy: lazyPage(() => import('./pages/RankingPage'), (m) => m.RankingPage), handle: { title: 'ランキング' } },
+      { path: 'genres', lazy: lazyPage(() => import('./pages/GenresPage'), (m) => m.GenresPage), handle: { title: 'ジャンルの比較' } },
+      { path: 'ratings', lazy: lazyPage(() => import('./pages/RatingsPage'), (m) => m.RatingsPage), handle: { title: '評価と人気' } },
+      {
+        path: 'platforms',
+        lazy: lazyPage(() => import('./pages/PlatformsPage'), (m) => m.PlatformsPage),
+        handle: { title: '機種別の高評価ゲーム' },
+      },
+      { path: 'releases', lazy: lazyPage(() => import('./pages/ReleasesPage'), (m) => m.ReleasesPage), handle: { title: '発売カレンダー' } },
+      { path: 'games/:id', lazy: lazyPage(() => import('./pages/GamePage'), (m) => m.GamePage), handle: { title: 'ゲームの詳細' } },
       {
         // ここから下のページはログインが必要
         element: <RequireAuth />,
         children: [
-          { path: 'watchlist', element: <WatchlistPage />, handle: { title: 'ウォッチリスト' } },
-          { path: 'admin/collection', element: <AdminCollectionPage />, handle: { title: '取得の状況' } },
-          { path: 'admin/games', element: <AdminGamesPage />, handle: { title: 'ゲームの管理' } },
-          { path: 'audit-logs', element: <AuditLogsPage />, handle: { title: '操作履歴' } },
-          { path: 'admin/users', element: <AdminUsersPage />, handle: { title: 'ユーザー管理' } },
-          { path: 'account/password', element: <PasswordPage />, handle: { title: 'パスワードの変更' } },
+          { path: 'watchlist', lazy: lazyPage(() => import('./pages/WatchlistPage'), (m) => m.WatchlistPage), handle: { title: 'ウォッチリスト' } },
+          {
+            path: 'admin/collection',
+            lazy: lazyPage(() => import('./pages/AdminCollectionPage'), (m) => m.AdminCollectionPage),
+            handle: { title: '取得の状況' },
+          },
+          { path: 'admin/games', lazy: lazyPage(() => import('./pages/AdminGamesPage'), (m) => m.AdminGamesPage), handle: { title: 'ゲームの管理' } },
+          { path: 'audit-logs', lazy: lazyPage(() => import('./pages/AuditLogsPage'), (m) => m.AuditLogsPage), handle: { title: '操作履歴' } },
+          { path: 'admin/users', lazy: lazyPage(() => import('./pages/AdminUsersPage'), (m) => m.AdminUsersPage), handle: { title: 'ユーザー管理' } },
+          {
+            path: 'account/password',
+            lazy: lazyPage(() => import('./pages/PasswordPage'), (m) => m.PasswordPage),
+            handle: { title: 'パスワードの変更' },
+          },
         ],
       },
       // どのページにも当てはまらない URL

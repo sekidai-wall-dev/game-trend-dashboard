@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { GameThumb, GenreChips } from '../components/GameParts'
 import { formatCompact, formatReleaseDate } from '../lib/dashboard'
-import { isPlatformKey, otherPlatforms, PLATFORMS, usePlatform } from '../lib/platforms'
+import { isPlatformKey, otherPlatforms, PLATFORMS, tiedRanks, usePlatform } from '../lib/platforms'
 
 /**
  * 機種別の高評価ゲーム：Switch・PS5・Xbox Series X|S。選んでいる機種は URL に入れる（そのまま共有できるように）。
@@ -13,6 +13,7 @@ export function PlatformsPage() {
   const key = isPlatformKey(param) ? param : PLATFORMS[0].key
   const platform = PLATFORMS.find((p) => p.key === key) ?? PLATFORMS[0]
   const { data, isPending, isError } = usePlatform(key)
+  const ranks = tiedRanks(data?.top.map((g) => g.metacritic) ?? [])
 
   return (
     <>
@@ -46,9 +47,10 @@ export function PlatformsPage() {
               <ol className="ranking">
                 {data.top.map((game, i) => {
                   const others = otherPlatforms(game.platforms, platform.rawgName)
+                  const rank = ranks[i]
                   return (
                     <li key={game.id} className="ranking-row platform-row">
-                      <span className={`rank rank-${i + 1}`}>{i + 1}位</span>
+                      <span className={`rank rank-${rank}`}>{rank}位</span>
                       <GameThumb src={game.image_url} name={game.name} />
                       <span className="ranking-name">
                         <Link to={`/games/${game.id}`}>{game.name ?? '（名前を取得中）'}</Link>

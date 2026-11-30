@@ -1412,13 +1412,18 @@ h2[tabindex="-1"]:focus {
   }
 
   /* 題名・切り替え・ログインを1段に収め、固定したヘッダーが画面を取りすぎないようにする */
+  /* 幅 360px のスマホでも、題名・切り替え・ログインが1段目に収まる大きさにする */
   .app-header .app-title {
-    font-size: 0.95rem;
+    font-size: 0.85rem;
   }
 
   .app-header .theme-toggle button {
-    padding: 0 6px;
+    padding: 0 5px;
     font-size: 0.8rem;
+  }
+
+  .app-user {
+    white-space: nowrap;
   }
 
   /* スマホの幅では、メニューが2段目に回ってヘッダーが高くなる */
