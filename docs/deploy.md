@@ -53,7 +53,7 @@ Settings → Developer settings → Personal access tokens → **Fine-grained to
 
 | 項目 | 値 |
 | --- | --- |
-| URL | `https://api.github.com/repos/sekidainokabe/game-trend-dashboard/actions/workflows/collect.yml/dispatches` |
+| URL | `https://api.github.com/repos/sekidai-wall-dev/game-trend-dashboard/actions/workflows/collect.yml/dispatches` |
 | Schedule | 毎時 7分 |
 | Request method | POST |
 | Headers | `Authorization: Bearer （トークン）`、`Accept: application/vnd.github+json`、`X-GitHub-Api-Version: 2022-11-28` |
