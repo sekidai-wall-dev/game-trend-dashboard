@@ -23,7 +23,17 @@ class GenreController extends Controller
 
     public function __invoke(PlayerStats $stats): JsonResponse
     {
-        $data = $stats->remember('genres', function (?CarbonImmutable $latest) {
+        return response()->json($this->data($stats));
+    }
+
+    /**
+     * 画面と CSV のダウンロード（ExportController）で同じ数字を使う
+     *
+     * @return array{updated_at: string|null, genres: list<array<string, mixed>>, trend: list<array{date: string, values: array<string, int>}>}
+     */
+    public function data(PlayerStats $stats): array
+    {
+        return $stats->remember('genres', function (?CarbonImmutable $latest) {
             $today = now()->timezone('Asia/Tokyo')->toDateString();
 
             // 発売予定の本数（まだ人数のないゲームも数える）
@@ -56,8 +66,6 @@ class GenreController extends Controller
                 'trend' => $this->trend(),
             ];
         });
-
-        return response()->json($data);
     }
 
     /**

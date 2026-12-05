@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router'
+import { CsvDownload } from '../components/CsvDownload'
 import { ChangeBadge, GameThumb, GenreChips } from '../components/GameParts'
 import { formatCompact, formatNumber, formatPrice } from '../lib/dashboard'
 import { SORT_KEYS, useGenres, useRanking, type RankingQuery, type SortKey } from '../lib/insights'
@@ -27,6 +28,14 @@ const PRICES = [
   { key: 'paid', label: '有料' },
   { key: 'sale', label: 'セール中' },
 ] as const
+
+/** CSV のダウンロードに渡す条件（ページ番号は渡さず、全件を出す） */
+function exportParams(query: RankingQuery): string {
+  const params = new URLSearchParams({ sort: query.sort, order: query.order })
+  if (query.genre) params.set('genre', query.genre)
+  if (query.price) params.set('price', query.price)
+  return params.toString()
+}
 
 /** ランキング表：並べ替えと絞り込み。条件は URL に入れる（共有・戻る操作で同じ表が出るように） */
 export function RankingPage() {
@@ -116,6 +125,8 @@ export function RankingPage() {
             {meta.total} 本
           </span>
         )}
+        {/* 今の並べ替え・絞り込みのまま、ページに分けずに全件を出す */}
+        <CsvDownload path={`/api/export/ranking?${exportParams(query)}`} label="CSV でダウンロード（全件）" />
       </div>
 
       {ranking.isPending && <p className="status">読み込み中…</p>}

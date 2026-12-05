@@ -30,14 +30,8 @@ class RankingController extends Controller
 
     public function __invoke(Request $request, PlayerStats $stats): JsonResponse
     {
-        $params = $request->validate([
-            'sort' => ['nullable', Rule::in(array_keys(self::SORTS))],
-            'order' => ['nullable', Rule::in(['asc', 'desc'])],
-            'genre' => ['nullable', 'string', 'exists:genres,key'],
-            'price' => ['nullable', Rule::in(['free', 'paid', 'sale'])],
-            'page' => ['nullable', 'integer', 'min:1'],
-        ]);
-        $params += ['sort' => 'players', 'order' => 'desc', 'genre' => null, 'price' => null, 'page' => 1];
+        $page = $request->validate(['page' => ['nullable', 'integer', 'min:1']])['page'] ?? 1;
+        $params = [...self::validated($request), 'page' => (int) $page];
         ksort($params);
 
         $data = $stats->remember('ranking:'.md5(json_encode($params)), function (?CarbonImmutable $latest) use ($stats, $params) {
@@ -45,17 +39,7 @@ class RankingController extends Controller
                 return ['data' => [], 'meta' => ['current_page' => 1, 'last_page' => 1, 'total' => 0]];
             }
 
-            $query = $stats->latestWithChange($latest)
-                ->addSelect('g.is_free', 'g.price_jpy', 'g.discount_percent', 'g.metacritic', 'g.rawg_rating', 'g.recommendations', 'g.release_date');
-            $this->filter($query, $params);
-
-            // 値のないゲームは、昇順でも降順でも最後に回す。同じ値なら人数の多い順
-            $direction = $params['order'] === 'asc' ? 'ASC' : 'DESC';
-            $query->orderByRaw(self::SORTS[$params['sort']]." {$direction} NULLS LAST")
-                ->orderByDesc('s.players')
-                ->orderBy('g.id');
-
-            $page = $query->paginate(self::PER_PAGE, ['*'], 'page', $params['page']);
+            $page = self::query($stats, $latest, $params)->paginate(self::PER_PAGE, ['*'], 'page', $params['page']);
             $genres = $stats->genreNames(collect($page->items())->pluck('id')->all());
 
             return [
@@ -82,9 +66,50 @@ class RankingController extends Controller
     }
 
     /**
+     * 並べ替えと絞り込みの条件。画面の表と CSV のダウンロード（ExportController）で同じものを使う
+     *
+     * @return array{genre: string|null, order: string, price: string|null, sort: string}
+     */
+    public static function validated(Request $request): array
+    {
+        $params = $request->validate([
+            'sort' => ['nullable', Rule::in(array_keys(self::SORTS))],
+            'order' => ['nullable', Rule::in(['asc', 'desc'])],
+            'genre' => ['nullable', 'string', 'exists:genres,key'],
+            'price' => ['nullable', Rule::in(['free', 'paid', 'sale'])],
+        ]);
+
+        return [
+            'genre' => $params['genre'] ?? null,
+            'order' => $params['order'] ?? 'desc',
+            'price' => $params['price'] ?? null,
+            'sort' => $params['sort'] ?? 'players',
+        ];
+    }
+
+    /**
+     * 条件に合うゲームを、並べ替えた順に返す SQL
+     *
+     * @param  array{genre: string|null, order: string, price: string|null, sort: string}  $params
+     */
+    public static function query(PlayerStats $stats, CarbonImmutable $latest, array $params): Builder
+    {
+        $query = $stats->latestWithChange($latest)
+            ->addSelect('g.is_free', 'g.price_jpy', 'g.discount_percent', 'g.metacritic', 'g.rawg_rating', 'g.recommendations', 'g.release_date');
+        self::filter($query, $params);
+
+        // 値のないゲームは、昇順でも降順でも最後に回す。同じ値なら人数の多い順
+        $direction = $params['order'] === 'asc' ? 'ASC' : 'DESC';
+
+        return $query->orderByRaw(self::SORTS[$params['sort']]." {$direction} NULLS LAST")
+            ->orderByDesc('s.players')
+            ->orderBy('g.id');
+    }
+
+    /**
      * @param  array{genre: string|null, price: string|null}  $params
      */
-    private function filter(Builder $query, array $params): void
+    private static function filter(Builder $query, array $params): void
     {
         if ($params['genre'] !== null) {
             $query->whereExists(fn (Builder $q) => $q->from('game_genre')

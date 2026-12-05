@@ -9,6 +9,7 @@ export type AuditAction =
   | 'user.password'
   | 'game.exclude'
   | 'game.include'
+  | 'data.export'
 
 /** 絞り込みの選択肢。表示名はサーバーの AuditAction::label() と同じ */
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
@@ -18,6 +19,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'user.password': 'パスワードの変更',
   'game.exclude': 'ゲームを集計から外す',
   'game.include': 'ゲームを集計に戻す',
+  'data.export': 'CSV のダウンロード',
 }
 
 export const AUDIT_ACTIONS = Object.keys(AUDIT_ACTION_LABELS) as AuditAction[]
@@ -75,6 +77,8 @@ export function auditDetailText(log: Pick<AuditLog, 'action' | 'detail'>): strin
       return `役割：${roleLabel(d.role)}`
     case 'user.update':
       return userUpdateText(d)
+    case 'data.export':
+      return exportText(d)
     default:
       return ''
   }
@@ -92,6 +96,18 @@ function userUpdateText(d: Record<string, unknown>): string {
   const disabled = d.disabled as { to?: unknown } | undefined
   if (disabled) parts.push(disabled.to === true ? '無効化' : '有効に戻す')
   if (d.password_reset === true) parts.push('パスワードを再設定')
+  return parts.join('・')
+}
+
+const EXPORT_KINDS: Record<string, string> = { ranking: 'ランキング', genres: 'ジャンルごとの数字', players: '日ごとの人数' }
+
+/** 何を何行持ち出したか（例：ランキング・111行・ジャンル：rpg） */
+function exportText(d: Record<string, unknown>): string {
+  const parts = [EXPORT_KINDS[text(d.kind)] ?? text(d.kind)]
+  if (typeof d.rows === 'number') parts.push(`${d.rows}行`)
+  const filters = d.filters as Record<string, unknown> | undefined
+  if (filters?.genre) parts.push(`ジャンル：${text(filters.genre)}`)
+  if (filters?.price) parts.push(`価格：${text(filters.price)}`)
   return parts.join('・')
 }
 

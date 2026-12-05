@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CsvDownload } from '../components/CsvDownload'
 import { ChangeBadge, GameThumb, GenreChips } from '../components/GameParts'
 import {
   axisTicks,
@@ -188,6 +189,8 @@ function PlayersChart({ id }: { id: number }) {
           ))}
         </div>
       </div>
+      {/* 期間の切り替えによらず、集め始めてからの全期間を1日ごとに出す */}
+      <CsvDownload path={`/api/export/games/${id}/players`} label="日ごとの人数を CSV でダウンロード（全期間）" />
       <p className="sub">
         {data?.granularity === 'day'
           ? '1日ごとの最大人数（日本時間）。色の付いた期間はセール中'

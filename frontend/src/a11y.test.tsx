@@ -187,6 +187,43 @@ describe('スマホのメニュー（☰）', () => {
   })
 })
 
+describe('CSV のダウンロード', () => {
+  const button = () => [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('CSV でダウンロード'))!
+
+  it('ログインしていないと、ボタンは出したまま、押したときにログインを案内する', async () => {
+    const me = API['/api/me']
+    delete API['/api/me']
+    try {
+      await renderAt('/ranking', '/ranking', <RankingPage />, 'テストゲーム')
+      await act(async () => button().click())
+      expect(container.querySelector('.csv-message')?.textContent).toContain('ログインが必要です')
+      expect(container.querySelector('.csv-message a')?.getAttribute('href')).toBe('/login')
+      expect(await violations()).toEqual([])
+    } finally {
+      API['/api/me'] = me
+    }
+  })
+
+  it('ログインしていれば、今の並べ替え・絞り込みのまま全件を取りに行く', async () => {
+    const requested: string[] = []
+    vi.stubGlobal('fetch', async (input: string) => {
+      requested.push(input)
+      const body = API[input.split('?')[0]]
+      if (input.startsWith('/api/export/')) {
+        return new Response('﻿順位\n', { headers: { 'Content-Disposition': 'attachment; filename=ranking_20261205_1000.csv' } })
+      }
+      return new Response(JSON.stringify(body ?? {}), { status: body ? 200 : 404, headers: { 'Content-Type': 'application/json' } })
+    })
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }))
+
+    await renderAt('/ranking', '/ranking?genre=rpg&sort=price&order=asc&page=2', <RankingPage />, 'テストゲーム')
+    await vi.waitFor(() => expect(container.textContent).toContain('管理 花子'))
+    await act(async () => button().click())
+    expect(requested).toContain('/api/export/ranking?sort=price&order=asc&genre=rpg')
+    expect(container.querySelector('.csv-message')?.textContent).toBe('')
+  })
+})
+
 describe('公開デモの admin（見るだけ）', () => {
   const me = API['/api/me'] as { data: { can: Record<string, boolean> } }
 

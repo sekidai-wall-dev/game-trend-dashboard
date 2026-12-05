@@ -13,6 +13,7 @@ enum AuditAction: string
     case PasswordChanged = 'user.password';
     case GameExcluded = 'game.exclude';
     case GameIncluded = 'game.include';
+    case DataExported = 'data.export';
 
     public function label(): string
     {
@@ -23,6 +24,7 @@ enum AuditAction: string
             self::PasswordChanged => 'パスワードの変更',
             self::GameExcluded => 'ゲームを集計から外す',
             self::GameIncluded => 'ゲームを集計に戻す',
+            self::DataExported => 'CSV のダウンロード',
         };
     }
 }

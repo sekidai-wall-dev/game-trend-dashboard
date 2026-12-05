@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\HealthController;
@@ -48,6 +49,13 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/admin/users', [AdminUserController::class, 'index']);
     Route::post('/admin/users', [AdminUserController::class, 'store']);
     Route::patch('/admin/users/{user}', [AdminUserController::class, 'update']);
+
+    // CSV のダウンロード。画面の閲覧より重いため、1人あたり1分に10回まで
+    Route::middleware('throttle:10,1')->prefix('export')->group(function () {
+        Route::get('/ranking', [ExportController::class, 'ranking']);
+        Route::get('/genres', [ExportController::class, 'genres']);
+        Route::get('/games/{game}/players', [ExportController::class, 'players']);
+    });
 
     Route::get('/audit-logs', [AuditLogController::class, 'index']);
     Route::get('/users', [UserController::class, 'index']);

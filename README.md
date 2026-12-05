@@ -32,6 +32,7 @@ Switch・PS5・Xbox のゲームは、遊んでいる人数が公開されてい
 | 発売カレンダー | 月ごとの発売本数と、日ごとの発売予定。機種（Switch・PS5・Xbox・PC）で絞り込める |
 | ウォッチリスト（ログイン後） | 気になるゲームを50本まで登録し、人数と増減をまとめて見る |
 | 管理（admin） | 取得処理ごとの最後の結果と実行の履歴、データの新しさ、集計から外すゲーム、ユーザー、操作の履歴 |
+| CSV のダウンロード（ログイン後） | ランキング（画面と同じ条件で全件）・ジャンルの比較・ゲームの日ごとの人数を、Excel で開ける CSV で保存。ボタンは誰にでも見え、ログインしていなければログインを案内します。ダウンロードは操作の履歴に残します |
 
 <table>
 <tr>
@@ -77,7 +78,7 @@ Supabase（PostgreSQL） ◀── Railway（Laravel の API ＋ React の画面
 | フロントエンド | React 19、TypeScript、Vite、React Router、TanStack Query、Recharts |
 | サーバー | PHP 8.5、Laravel 13、Sanctum（クッキーでのログイン）、FrankenPHP |
 | DB | PostgreSQL 17（本番は Supabase） |
-| テスト・確認 | PHPUnit（70件）、Vitest（69件）、axe-core、oxlint、Pint、GitHub Actions の CI |
+| テスト・確認 | PHPUnit（74件）、Vitest（73件）、axe-core、oxlint、Pint、GitHub Actions の CI |
 | 本番 | Railway（Docker）、GitHub Actions、cron-job.org |
 
 ## 募集要件との対応

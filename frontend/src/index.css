@@ -1266,6 +1266,23 @@ h2[tabindex="-1"]:focus {
   margin-left: 6px;
 }
 
+/* CSV のダウンロード。押した結果（ログインの案内など）は、ボタンの下に出す */
+.csv-download {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.filters .csv-download {
+  margin-left: auto;
+}
+
+.csv-message {
+  margin: 0;
+  max-width: 28em;
+}
+
 /* ランキング：パソコンは表、スマホの幅は1本ずつのカード（表は横に長く、スマホでは見づらいため） */
 .ranking-cards,
 .sort-select {

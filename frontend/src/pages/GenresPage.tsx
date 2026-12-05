@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CsvDownload } from '../components/CsvDownload'
 import { ChangeBadge } from '../components/GameParts'
 import { axisTicks, formatCompact, formatNumber, formatPointLabel } from '../lib/dashboard'
 import { CATEGORY_COLORS, trendChange, useGenres, type GenreReport } from '../lib/insights'
@@ -67,7 +68,10 @@ function GenresBody({ data }: { data: GenreReport }) {
       </section>
 
       <section className="panel" aria-labelledby="genre-table-title">
-        <h2 id="genre-table-title">ジャンルごとの数字</h2>
+        <div className="panel-head">
+          <h2 id="genre-table-title">ジャンルごとの数字</h2>
+          <CsvDownload path="/api/export/genres" />
+        </div>
         <div className="table-scroll">
           <table className="data-table">
             <thead>
