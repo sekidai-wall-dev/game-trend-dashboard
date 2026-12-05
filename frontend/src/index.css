@@ -1274,6 +1274,12 @@ h2[tabindex="-1"]:focus {
   gap: 4px;
 }
 
+.csv-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
 .filters .csv-download {
   margin-left: auto;
 }

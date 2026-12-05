@@ -99,7 +99,7 @@ function userUpdateText(d: Record<string, unknown>): string {
   return parts.join('・')
 }
 
-const EXPORT_KINDS: Record<string, string> = { ranking: 'ランキング', genres: 'ジャンルごとの数字', players: '日ごとの人数' }
+const EXPORT_KINDS: Record<string, string> = { ranking: 'ランキング', genres: 'ジャンルごとの数字', players: '日ごとの人数', players_hourly: '1時間ごとの人数' }
 
 /** 何を何行持ち出したか（例：ランキング・111行・ジャンル：rpg） */
 function exportText(d: Record<string, unknown>): string {

@@ -189,8 +189,11 @@ function PlayersChart({ id }: { id: number }) {
           ))}
         </div>
       </div>
-      {/* 期間の切り替えによらず、集め始めてからの全期間を1日ごとに出す */}
-      <CsvDownload path={`/api/export/games/${id}/players`} label="日ごとの人数を CSV でダウンロード（全期間）" />
+      {/* 期間の切り替えによらず出す。1時間ごとの記録は90日で消すため、1時間ごとは直近90日まで */}
+      <div className="csv-downloads">
+        <CsvDownload path={`/api/export/games/${id}/players`} label="日ごとの人数を CSV でダウンロード（全期間）" />
+        <CsvDownload path={`/api/export/games/${id}/players/hourly`} label="1時間ごとの人数を CSV でダウンロード（直近90日）" />
+      </div>
       <p className="sub">
         {data?.granularity === 'day'
           ? '1日ごとの最大人数（日本時間）。色の付いた期間はセール中'

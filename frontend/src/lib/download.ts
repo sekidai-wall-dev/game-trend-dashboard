@@ -1,7 +1,12 @@
-/** サーバーが付けたファイル名（Content-Disposition）。なければ決まった名前にする */
+/**
+ * サーバーが付けたファイル名（Content-Disposition）。なければ決まった名前にする。
+ * 日本語のゲーム名は filename*（UTF-8）に入り、filename には英数字に置き換えた名前が入るため、filename* を優先する
+ */
 export function fileName(disposition: string | null): string {
-  const match = disposition?.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i)
-  return match ? decodeURIComponent(match[1]) : 'download.csv'
+  const encoded = disposition?.match(/filename\*=UTF-8''([^;]+)/i)
+  if (encoded) return decodeURIComponent(encoded[1].trim())
+  const plain = disposition?.match(/filename="?([^";]+)"?/i)
+  return plain ? plain[1] : 'download.csv'
 }
 
 /** 受け取ったデータを、ファイルとして保存させる */

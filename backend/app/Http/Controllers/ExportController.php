@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Dashboard\PlayerStats;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -74,22 +75,55 @@ class ExportController extends Controller
         );
     }
 
-    /** 1本のゲームの、日ごとの人数（集め始めてからの全期間） */
+    /**
+     * 1本のゲームの、日ごとの人数（集め始めてからの全期間）。
+     * 開いたあとや、複数のゲームを1つにまとめたあとでも何のゲームか分かるよう、ファイル名と各行にゲームの名前を入れる
+     */
     public function players(Request $request, Game $game): StreamedResponse
     {
         $lines = DB::table('daily_stats')
             ->where('game_id', $game->id)
             ->orderBy('date')
             ->get(['date', 'peak_players', 'avg_players', 'price_jpy', 'discount_percent'])
-            ->map(fn (object $r) => [$r->date, $r->peak_players, $r->avg_players, $r->price_jpy, $r->discount_percent]);
+            ->map(fn (object $r) => [$game->name, $r->date, $r->peak_players, $r->avg_players, $r->price_jpy, $r->discount_percent]);
 
         $this->record($request->user(), $game, ['kind' => 'players', 'rows' => $lines->count()]);
 
         return $this->csv(
-            "players_{$game->id}",
-            ['日付', 'その日の最大人数', 'その日の平均人数', '価格（円）', '割引率（%）'],
+            'players_'.self::safeName($game->name),
+            ['ゲーム', '日付', 'その日の最大人数', 'その日の平均人数', '価格（円）', '割引率（%）'],
             $lines->all(),
         );
+    }
+
+    /** 1本のゲームの、1時間ごとの人数（毎時の記録は90日で消すため、直近90日まで） */
+    public function hourlyPlayers(Request $request, Game $game): StreamedResponse
+    {
+        $lines = DB::table('player_snapshots')
+            ->where('game_id', $game->id)
+            ->orderBy('captured_at')
+            ->get(['captured_at', 'players'])
+            ->map(fn (object $r) => [
+                $game->name,
+                CarbonImmutable::parse($r->captured_at, 'UTC')->timezone('Asia/Tokyo')->format('Y-m-d H:i'),
+                $r->players,
+            ]);
+
+        $this->record($request->user(), $game, ['kind' => 'players_hourly', 'rows' => $lines->count()]);
+
+        return $this->csv(
+            'players_hourly_'.self::safeName($game->name),
+            ['ゲーム', '日時（日本時間）', '遊んでいる人数'],
+            $lines->all(),
+        );
+    }
+
+    /** ファイル名に使えない文字（Windows で使えない記号・制御文字）を _ にし、長すぎる名前を切る */
+    private static function safeName(string $name): string
+    {
+        $safe = trim(preg_replace('/[\\\\\/:*?"<>|\x00-\x1F\x7F]+/u', '_', $name) ?? '', ' ._');
+
+        return $safe === '' ? 'game' : mb_substr($safe, 0, 60);
     }
 
     /**

@@ -55,6 +55,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/ranking', [ExportController::class, 'ranking']);
         Route::get('/genres', [ExportController::class, 'genres']);
         Route::get('/games/{game}/players', [ExportController::class, 'players']);
+        Route::get('/games/{game}/players/hourly', [ExportController::class, 'hourlyPlayers']);
     });
 
     Route::get('/audit-logs', [AuditLogController::class, 'index']);

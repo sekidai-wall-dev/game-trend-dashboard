@@ -109,15 +109,37 @@ class ExportTest extends TestCase
         $genres = $this->rows($this->actingAs($this->member)->get('/api/export/genres')->assertOk()->streamedContent());
         $this->assertSame(['RPG', '1', '3000', '3000', '50'], array_slice($genres[1], 0, 5));
 
-        $players = $this->rows($this->actingAs($this->member)->get("/api/export/games/{$game->id}/players")->assertOk()->streamedContent());
+        $response = $this->actingAs($this->member)->get("/api/export/games/{$game->id}/players")->assertOk();
         $this->assertSame([
-            ['日付', 'その日の最大人数', 'その日の平均人数', '価格（円）', '割引率（%）'],
-            ['2026-11-22', '900', '700', '2000', '0'],
-            ['2026-11-23', '1200', '800', '1000', '50'],
-        ], $players);
+            ['ゲーム', '日付', 'その日の最大人数', 'その日の平均人数', '価格（円）', '割引率（%）'],
+            ['A', '2026-11-22', '900', '700', '2000', '0'],
+            ['A', '2026-11-23', '1200', '800', '1000', '50'],
+        ], $this->rows($response->streamedContent()));
+        $this->assertStringContainsString('filename=players_A_20261124_1730.csv', $response->headers->get('Content-Disposition'));
 
         // ゲームの人数は、そのゲームを対象として残す（操作履歴の画面からゲームへ移れるように）
         $log = AuditLog::where('action', AuditAction::DataExported)->latest('id')->first();
         $this->assertSame(['game', $game->id], [$log->target_type, $log->target_id]);
+    }
+
+    public function test_1時間ごとの人数は日本時間で出し、ファイル名にゲームの名前を入れる(): void
+    {
+        $game = $this->game('モンスター: ハンター/ワールド', 3000, 2000);
+
+        $this->getJson("/api/export/games/{$game->id}/players/hourly")->assertUnauthorized();
+
+        $response = $this->actingAs($this->member)->get("/api/export/games/{$game->id}/players/hourly")->assertOk();
+        $this->assertSame([
+            ['ゲーム', '日時（日本時間）', '遊んでいる人数'],
+            ['モンスター: ハンター/ワールド', '2026-11-23 17:00', '2000'],
+            ['モンスター: ハンター/ワールド', '2026-11-24 17:00', '3000'],
+        ], $this->rows($response->streamedContent()));
+
+        // 日本語の名前は filename* に入れ、ファイル名に使えない記号は _ にする
+        $disposition = $response->headers->get('Content-Disposition');
+        $this->assertStringContainsString("filename*=utf-8''".rawurlencode('players_hourly_モンスター_ ハンター_ワールド_20261124_1730.csv'), $disposition);
+
+        $log = AuditLog::where('action', AuditAction::DataExported)->sole();
+        $this->assertSame(['kind' => 'players_hourly', 'rows' => 2], $log->detail);
     }
 }
