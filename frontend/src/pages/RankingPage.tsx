@@ -12,6 +12,16 @@ const COLUMNS: { key: SortKey; label: string; firstOrder: 'asc' | 'desc' }[] = [
   { key: 'release', label: '発売日', firstOrder: 'desc' },
 ]
 
+/** スマホのカード表示には列の見出しがないため、並べ替えは選択肢で選ぶ。向きごとの呼び方 [降順, 昇順] */
+const ORDER_LABELS: Record<SortKey, [string, string]> = {
+  players: ['多い順', '少ない順'],
+  change: ['増えた順', '減った順'],
+  metacritic: ['高い順', '低い順'],
+  recommendations: ['多い順', '少ない順'],
+  price: ['高い順', '安い順'],
+  release: ['新しい順', '古い順'],
+}
+
 const PRICES = [
   { key: 'free', label: '基本無料' },
   { key: 'paid', label: '有料' },
@@ -55,7 +65,9 @@ export function RankingPage() {
   return (
     <>
       <h1>ランキング</h1>
-      <p className="lead">今遊ばれているゲームを、人数・増減・評価・価格などで並べ替えられます。列の名前を押すと並べ替わります。</p>
+      <p className="lead">
+        今遊ばれているゲームを、人数・増減・評価・価格などで並べ替えられます。表の列の名前を押すと（スマホでは「並べ替え」から選ぶと）並べ替わります。
+      </p>
 
       <div className="filters">
         <label className="filter-select">
@@ -80,6 +92,25 @@ export function RankingPage() {
             ))}
           </select>
         </label>
+        {/* スマホの幅だけ出す（パソコンでは表の列の名前を押して並べ替える） */}
+        <label className="filter-select sort-select">
+          並べ替え
+          <select
+            value={`${query.sort}:${query.order}`}
+            onChange={(e) => {
+              const [sort, order] = e.target.value.split(':')
+              update({ sort, order })
+            }}
+          >
+            {COLUMNS.flatMap((col) =>
+              (['desc', 'asc'] as const).map((order) => (
+                <option key={`${col.key}:${order}`} value={`${col.key}:${order}`}>
+                  {col.label}（{ORDER_LABELS[col.key][order === 'desc' ? 0 : 1]}）
+                </option>
+              )),
+            )}
+          </select>
+        </label>
         {meta && (
           <span className="sub" role="status">
             {meta.total} 本
@@ -91,7 +122,7 @@ export function RankingPage() {
       {ranking.isError && <p role="alert">ランキングを取得できませんでした。</p>}
       {ranking.data && (
         <>
-          <div className="table-scroll">
+          <div className="table-scroll ranking-page-table">
             <table className="data-table ranking-table">
               <thead>
                 <tr>
@@ -140,6 +171,52 @@ export function RankingPage() {
               </tbody>
             </table>
           </div>
+          {/* スマホの幅では、横に長い表の代わりに1本ずつのカードで見せる（どちらを出すかは CSS で切り替える） */}
+          <ol className="ranking ranking-cards" start={offset + 1}>
+            {ranking.data.data.map((g, i) => {
+              const rank = offset + i + 1
+              return (
+                <li key={g.id} className="ranking-card">
+                  <div className="ranking-row">
+                    <span className={`rank rank-${rank}`}>{rank}位</span>
+                    <GameThumb src={g.image_url} name={g.name} />
+                    <span className="ranking-name">
+                      <Link to={`/games/${g.id}`}>{g.name ?? '（名前を取得中）'}</Link>
+                      <GenreChips genres={g.genres} />
+                    </span>
+                  </div>
+                  <dl className="card-facts">
+                    <div className="card-players">
+                      <dt>今の人数</dt>
+                      <dd>
+                        <strong>{formatNumber(g.players)}</strong>人
+                        <ChangeBadge pct={g.change_pct} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>評価</dt>
+                      <dd>{g.metacritic ?? '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>レビュー数</dt>
+                      <dd>{g.recommendations === null ? '—' : formatCompact(g.recommendations)}</dd>
+                    </div>
+                    <div>
+                      <dt>価格</dt>
+                      <dd>
+                        {formatPrice(g)}
+                        {g.discount_percent > 0 && <span className="sale-badge">{g.discount_percent}%OFF</span>}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>発売日</dt>
+                      <dd>{g.release_date?.replaceAll('-', '/') ?? '—'}</dd>
+                    </div>
+                  </dl>
+                </li>
+              )
+            })}
+          </ol>
           {ranking.data.data.length === 0 && <p className="sub">条件に合うゲームはありません。</p>}
           <p className="sub">評価は Metacritic（100点満点）。値のないゲームは、並べ替えると最後に並びます。</p>
           {meta && meta.last_page > 1 && (

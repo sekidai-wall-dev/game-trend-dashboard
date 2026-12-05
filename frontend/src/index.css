@@ -1256,6 +1256,83 @@ h2[tabindex="-1"]:focus {
   margin-left: 6px;
 }
 
+/* ランキング：パソコンは表、スマホの幅は1本ずつのカード（表は横に長く、スマホでは見づらいため） */
+.ranking-cards,
+.sort-select {
+  display: none;
+}
+
+.ranking-card {
+  padding: 4px 0 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* カードの1段目は順位・画像・名前だけにして、名前が切れないよう幅を広く取る */
+.ranking-card .ranking-row {
+  grid-template-columns: 2.6em 64px minmax(0, 1fr);
+  border-top: 0;
+}
+
+.ranking-card .ranking-name a {
+  white-space: normal;
+}
+
+.card-facts {
+  /* 項目の幅が違う（発売日は長い）ので、詰めて並べ、入らなければ次の行へ回す */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* 人数は一番見たい数字なので、1行を使って大きく出す */
+.card-facts .card-players {
+  flex-basis: 100%;
+}
+
+.card-players dd {
+  align-items: baseline;
+}
+
+.card-players strong {
+  font-size: 1.1rem;
+}
+
+.card-facts div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-facts dt {
+  font-size: 0.75rem;
+}
+
+.card-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px) {
+  .ranking-page-table {
+    display: none;
+  }
+
+  .ranking-cards {
+    display: block;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sort-select {
+    display: flex;
+  }
+}
+
 .chart-tip {
   display: flex;
   flex-direction: column;
