@@ -159,6 +159,34 @@ describe('機種別', () => {
   })
 })
 
+describe('スマホのメニュー（☰）', () => {
+  const toggle = () => container.querySelector<HTMLButtonElement>('.menu-toggle')!
+  const menu = () => container.querySelector('#app-menu')!
+
+  it('押すと開き、Esc キーで閉じて ☰ ボタンにフォーカスが戻る', async () => {
+    await renderAt('/ranking', '/ranking', <RankingPage />, 'テストゲーム')
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+
+    await act(async () => toggle().click())
+    expect(toggle().getAttribute('aria-expanded')).toBe('true')
+    expect(menu().classList).toContain('open')
+    expect(await violations()).toEqual([])
+
+    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(toggle())
+  })
+
+  it('メニューのリンクを押すと閉じる（表示中のページのリンクでも）', async () => {
+    await renderAt('/ranking', '/ranking', <RankingPage />, 'テストゲーム')
+    await act(async () => toggle().click())
+    const current = [...menu().querySelectorAll('a')].find((a) => a.textContent === 'ランキング')!
+    await act(async () => current.click())
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    expect(menu().classList).not.toContain('open')
+  })
+})
+
 describe('公開デモの admin（見るだけ）', () => {
   const me = API['/api/me'] as { data: { can: Record<string, boolean> } }
 
